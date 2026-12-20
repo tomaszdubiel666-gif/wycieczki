@@ -2,6 +2,8 @@
 
 Interaktywna mapa miejsc w Polsce, które warto zobaczyć: przyroda, ruiny, sacrum, legendy, przemysł i dziwne muzea. Kuratoruje Tomek. Miejsca odwiedzone świecą, pozostałe czekają na odkrycie.
 
+Strona: https://tomaszdubiel666-gif.github.io/wycieczki/
+
 ## Jak dodawać i zmieniać miejsca
 
 Najprościej przez czat z Claude: „dodaj na mapę te miejsca”, „oznacz Krzyżtopór jako odkryty, ocena 4, notatka: …”. Claude zmienia plik `data/miejsca.json` i wypycha zmianę, a strona aktualizuje się sama po około minucie.
