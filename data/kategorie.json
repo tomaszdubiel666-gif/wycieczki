@@ -146,6 +146,11 @@
    "nazwa": "Jedzenie",
    "grupa": "jedzenie",
    "d": "M2 7.5h12a6 6 0 0 1-12 0ZM6 2.5c-.6 1 .6 1.6 0 2.6M10 2.5c-.6 1 .6 1.6 0 2.6"
+  },
+  "wiatrak": {
+   "nazwa": "Wiatrak i młyn",
+   "grupa": "przemysl",
+   "d": "M8 14V7.5M8 7.5L3.5 3M8 7.5l4.5-4.5M8 7.5L3.5 12M8 7.5l4.5 4.5M6 14h4"
   }
  }
 }

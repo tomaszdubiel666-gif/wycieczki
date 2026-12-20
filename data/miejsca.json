@@ -216,40 +216,6 @@
    "mapy": "https://www.google.com/maps/search/?api=1&query=Jaskinia+Zb%C3%B3jecka+%C5%81ag%C3%B3w"
   },
   {
-   "id": "muzeum-mineralow",
-   "nazwa": "Muzeum Minerałów i Skamieniałości",
-   "miejscowosc": "Święta Katarzyna",
-   "wsp": [
-    50.9056,
-    20.8813
-   ],
-   "typ": "muzeum",
-   "dodatkowe": [],
-   "status": "do-odkrycia",
-   "odkryte": null,
-   "opis": "Prywatna kolekcja w dawnej piekarni. Największy w Polsce zbiór krzemienia.",
-   "ocena": null,
-   "notatka": "",
-   "mapy": "https://www.google.com/maps/search/?api=1&query=Muzeum+Minera%C5%82%C3%B3w+i+Skamienia%C5%82o%C5%9Bci+%C5%9Awi%C4%99ta+Katarzyna"
-  },
-  {
-   "id": "kapliczka-zeromskiego",
-   "nazwa": "Kapliczka Żeromskiego",
-   "miejscowosc": "Święta Katarzyna",
-   "wsp": [
-    50.90343,
-    20.88094
-   ],
-   "typ": "kapliczka",
-   "dodatkowe": [],
-   "status": "do-odkrycia",
-   "odkryte": null,
-   "opis": "XVIII-wieczna kapliczka przy starcie szlaku na Łysicę. Żeromski jako uczeń wyrył na niej swoje nazwisko.",
-   "ocena": null,
-   "notatka": "",
-   "mapy": "https://www.google.com/maps/search/?api=1&query=Kapliczka+%C5%BBeromskiego+%C5%9Awi%C4%99ta+Katarzyna"
-  },
-  {
    "id": "szklany-dom",
    "nazwa": "Szklany Dom i dworek Żeromskiego",
    "miejscowosc": "Ciekoty",
@@ -320,12 +286,12 @@
    "mapy": "https://www.google.com/maps/search/?api=1&query=Ruiny+zamku+Ossolin"
   },
   {
-   "id": "sandomierz",
-   "nazwa": "Sandomierz i wąwóz Królowej Jadwigi",
+   "id": "sandomierz-starowka",
+   "nazwa": "Sandomierz: starówka i zamek",
    "miejscowosc": "Sandomierz",
    "wsp": [
-    50.6797,
-    21.7489
+    50.67979,
+    21.7486
    ],
    "typ": "starowka",
    "dodatkowe": [
@@ -333,10 +299,10 @@
    ],
    "status": "do-odkrycia",
    "odkryte": null,
-   "opis": "Rynek, Brama Opatowska, zamek i lessowy wąwóz o ścianach do 15 m, z odsłoniętymi korzeniami drzew.",
+   "opis": "Rynek z ratuszem, katedra i zamek na skarpie nad Wisłą.",
    "ocena": null,
    "notatka": "",
-   "mapy": "https://www.google.com/maps/search/?api=1&query=W%C4%85w%C3%B3z+Kr%C3%B3lowej+Jadwigi+Sandomierz"
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Rynek+Sandomierz"
   },
   {
    "id": "wislica",
@@ -371,42 +337,6 @@
    "ocena": null,
    "notatka": "",
    "mapy": "https://www.google.com/maps/search/?api=1&query=Grodzisko+w+Stradowie"
-  },
-  {
-   "id": "wola-zagojska",
-   "nazwa": "Wąwóz gipsowy w Woli Zagojskiej",
-   "miejscowosc": "Wola Zagojska",
-   "wsp": [
-    50.43821,
-    20.61464
-   ],
-   "typ": "skaly",
-   "dodatkowe": [],
-   "status": "do-odkrycia",
-   "odkryte": null,
-   "opis": "Wąwóz w gipsowej kueście z kryształami „jaskółcze ogony” długimi na ponad metr.",
-   "ocena": null,
-   "notatka": "",
-   "mapy": "https://www.google.com/maps/search/?api=1&query=W%C4%85w%C3%B3z+gipsowy+Wola+Zagojska"
-  },
-  {
-   "id": "synagoga-nowy-korczyn",
-   "nazwa": "Ruina synagogi w Nowym Korczynie",
-   "miejscowosc": "Nowy Korczyn",
-   "wsp": [
-    50.29777,
-    20.81143
-   ],
-   "typ": "synagoga",
-   "dodatkowe": [
-    "cmentarz"
-   ],
-   "status": "do-odkrycia",
-   "odkryte": null,
-   "opis": "Klasycystyczna synagoga z kamienia rozebranego zamku królewskiego, bez dachu, z ocalałym aron ha-kodesz z lwami.",
-   "ocena": null,
-   "notatka": "",
-   "mapy": "https://www.google.com/maps/search/?api=1&query=Synagoga+Nowy+Korczyn"
   },
   {
    "id": "jaskinia-pieklo-skiby",
@@ -585,6 +515,611 @@
    "ocena": null,
    "notatka": "",
    "mapy": "https://www.google.com/maps/search/?api=1&query=Rezerwat+przyrody+Bia%C5%82e+%C5%81ugi"
+  },
+  {
+   "id": "wawoz-krolowej-jadwigi",
+   "nazwa": "Wąwóz Królowej Jadwigi",
+   "miejscowosc": "Sandomierz",
+   "wsp": [
+    50.67672,
+    21.74174
+   ],
+   "typ": "skaly",
+   "dodatkowe": [
+    "legenda"
+   ],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Lessowy wąwóz o ścianach do kilkunastu metrów, z odsłoniętymi korzeniami drzew.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=W%C4%85w%C3%B3z+Kr%C3%B3lowej+Jadwigi+Sandomierz"
+  },
+  {
+   "id": "brama-opatowska",
+   "nazwa": "Brama Opatowska i Ucho Igielne",
+   "miejscowosc": "Sandomierz",
+   "wsp": [
+    50.681528,
+    21.74944
+   ],
+   "typ": "starowka",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Gotycka brama z tarasem widokowym i wąska furta w murach miejskich.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Brama+Opatowska+Sandomierz"
+  },
+  {
+   "id": "podziemia-sandomierz",
+   "nazwa": "Podziemna Trasa Turystyczna",
+   "miejscowosc": "Sandomierz",
+   "wsp": [
+    50.679826,
+    21.748665
+   ],
+   "typ": "starowka",
+   "dodatkowe": [
+    "legenda"
+   ],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Prawie pół kilometra dawnych piwnic kupieckich pod rynkiem. Legenda o Halinie Krępiance.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Podziemna+Trasa+Turystyczna+Sandomierz"
+  },
+  {
+   "id": "gory-pieprzowe",
+   "nazwa": "Góry Pieprzowe",
+   "miejscowosc": "Sandomierz",
+   "wsp": [
+    50.684091,
+    21.77809
+   ],
+   "typ": "skaly",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Łupki sprzed ok. 500 mln lat nad Wisłą i największe w Polsce skupisko dzikich róż.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Rezerwat+G%C3%B3ry+Pieprzowe"
+  },
+  {
+   "id": "zamek-cmielow",
+   "nazwa": "Zamek w Ćmielowie",
+   "miejscowosc": "Ćmielów",
+   "wsp": [
+    50.892074,
+    21.519464
+   ],
+   "typ": "zamek",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Wyspowy zamek kanclerza Szydłowieckiego z XVI wieku wśród starorzeczy Kamiennej.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Zamek+%C4%86miel%C3%B3w"
+  },
+  {
+   "id": "muzeum-porcelany",
+   "nazwa": "Żywe Muzeum Porcelany",
+   "miejscowosc": "Ćmielów",
+   "wsp": [
+    50.88653,
+    21.53253
+   ],
+   "typ": "muzeum",
+   "dodatkowe": [
+    "piec"
+   ],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Ręczna produkcja porcelany przy zabytkowym piecu, warsztaty.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=%C5%BBywe+Muzeum+Porcelany+%C4%86miel%C3%B3w"
+  },
+  {
+   "id": "palac-czestocice",
+   "nazwa": "Pałac Wielopolskich w Częstocicach",
+   "miejscowosc": "Ostrowiec Świętokrzyski",
+   "wsp": [
+    50.925567,
+    21.361617
+   ],
+   "typ": "muzeum",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Odnowiony pałac z muzeum historyczno-archeologicznym.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Pa%C5%82ac+Wielopolskich+Cz%C4%99stocice"
+  },
+  {
+   "id": "podgrodzie",
+   "nazwa": "Ruiny zamku w Podgrodziu",
+   "miejscowosc": "Podgrodzie",
+   "wsp": [
+    50.90332,
+    21.545429
+   ],
+   "typ": "ruina",
+   "dodatkowe": [
+    "legenda"
+   ],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Mury XIV-wiecznego gródka rycerskiego na cyplu nad Kamienną. Legenda o zbójcach i porwanej córce.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Ruiny+zamku+Podgrodzie+%C4%86miel%C3%B3w"
+  },
+  {
+   "id": "podziemia-opatow",
+   "nazwa": "Podziemia Opatowskie",
+   "miejscowosc": "Opatów",
+   "wsp": [
+    50.8013,
+    21.422833
+   ],
+   "typ": "starowka",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Trasa przez dawne piwnice kupieckie na trzech poziomach pod rynkiem.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Podziemna+Trasa+Turystyczna+Opat%C3%B3w"
+  },
+  {
+   "id": "kolegiata-opatow",
+   "nazwa": "Kolegiata w Opatowie i Lament Opatowski",
+   "miejscowosc": "Opatów",
+   "wsp": [
+    50.8026,
+    21.42119
+   ],
+   "typ": "kosciol",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Romańska kolegiata z XII wieku. W środku brązowy relief żałobników przy grobie Szydłowieckich.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Kolegiata+%C5%9Bw.+Marcina+Opat%C3%B3w"
+  },
+  {
+   "id": "tudorow",
+   "nazwa": "Wieża w Tudorowie",
+   "miejscowosc": "Tudorów",
+   "wsp": [
+    50.769186,
+    21.453331
+   ],
+   "typ": "ruina",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Ruina średniowiecznej wieży rycerskiej na skalnym cyplu nad Opatówką.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Ruiny+wie%C5%BCy+Tudor%C3%B3w"
+  },
+  {
+   "id": "wlostow",
+   "nazwa": "Ruina pałacu Karskich we Włostowie",
+   "miejscowosc": "Włostów",
+   "wsp": [
+    50.746972,
+    21.441489
+   ],
+   "typ": "ruina",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Neorenesansowy pałac Marconiego w ruinie, z bramą z kamiennymi lwami.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Ruiny+pa%C5%82acu+W%C5%82ost%C3%B3w"
+  },
+  {
+   "id": "cmentarz-wszechswiete",
+   "nazwa": "Cmentarz we Wszechświętych",
+   "miejscowosc": "Wszechświęte",
+   "wsp": [
+    50.865517,
+    21.426617
+   ],
+   "typ": "cmentarz",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "XIX-wieczny cmentarz przy kościele, kamienne nagrobki od 1827.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Cmentarz+Wszech%C5%9Bwi%C4%99te"
+  },
+  {
+   "id": "wiatrak-szwarszowice",
+   "nazwa": "Wiatrak w Szwarszowicach",
+   "miejscowosc": "Szwarszowice",
+   "wsp": [
+    50.896416,
+    21.31658
+   ],
+   "typ": "wiatrak",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Rzadki murowany wiatrak typu holender.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Wiatrak+Szwarszowice"
+  },
+  {
+   "id": "gora-witoslawska",
+   "nazwa": "Góra Witosławska",
+   "miejscowosc": "Witosławice",
+   "wsp": [
+    50.833712,
+    21.197658
+   ],
+   "typ": "szczyt",
+   "dodatkowe": [
+    "kapliczka",
+    "legenda"
+   ],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Leśny szczyt Pasma Jeleniowskiego z kaplicą w miejscu dawnego pogańskiego kultu.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Kaplica+G%C3%B3ra+Witos%C5%82awska"
+  },
+  {
+   "id": "wawoz-w-skalach",
+   "nazwa": "Rezerwat Wąwóz w Skałach",
+   "miejscowosc": "Skały",
+   "wsp": [
+    50.892,
+    21.1647
+   ],
+   "typ": "skaly",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Kręty wąwóz ze strumieniem i skałkami, prawie jak mały kanion.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Rezerwat+W%C4%85w%C3%B3z+w+Ska%C5%82ach"
+  },
+  {
+   "id": "miedzygorz",
+   "nazwa": "Ruiny zamku w Międzygórzu",
+   "miejscowosc": "Międzygórz",
+   "wsp": [
+    50.74109,
+    21.548649
+   ],
+   "typ": "ruina",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Ruina z XIV wieku na wapiennym wzgórzu nad stawem.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Ruiny+zamku+Mi%C4%99dzyg%C3%B3rz"
+  },
+  {
+   "id": "szydlow",
+   "nazwa": "Szydłów",
+   "miejscowosc": "Szydłów",
+   "wsp": [
+    50.590883,
+    21.005667
+   ],
+   "typ": "zamek",
+   "dodatkowe": [
+    "starowka"
+   ],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "„Polskie Carcassonne”: średniowieczne mury, Brama Krakowska i ruiny zamku królewskiego.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Szyd%C5%82%C3%B3w+mury+zamek"
+  },
+  {
+   "id": "ruina-rytwiany",
+   "nazwa": "Ruina zamku w Rytwianach",
+   "miejscowosc": "Rytwiany",
+   "wsp": [
+    50.52926,
+    21.20252
+   ],
+   "typ": "ruina",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Resztki zamku Tęczyńskich, ok. 3 km od Pustelni Złotego Lasu.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Ruiny+zamku+Rytwiany"
+  },
+  {
+   "id": "skorocice",
+   "nazwa": "Rezerwat Skorocice",
+   "miejscowosc": "Skorocice",
+   "wsp": [
+    50.419143,
+    20.672172
+   ],
+   "typ": "skaly",
+   "dodatkowe": [
+    "jaskinia"
+   ],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Najpiękniejszy w Polsce kras gipsowy: wąwóz, most skalny i jaskinie.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Rezerwat+Skorocice"
+  },
+  {
+   "id": "kosciol-chotel-czerwony",
+   "nazwa": "Kościół w Chotlu Czerwonym",
+   "miejscowosc": "Chotel Czerwony",
+   "wsp": [
+    50.37806,
+    20.7075
+   ],
+   "typ": "kosciol",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Gotycki kościół fundacji Jana Długosza z XV wieku, w środku krucyfiks z ok. 1400.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Ko%C5%9Bci%C3%B3%C5%82+Chotel+Czerwony"
+  },
+  {
+   "id": "kosciol-szaniec",
+   "nazwa": "Kościół w Szańcu",
+   "miejscowosc": "Szaniec",
+   "wsp": [
+    50.517617,
+    20.687533
+   ],
+   "typ": "kosciol",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Późnogotycki ceglany kościół z zegarem słonecznym z datą 1599.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Ko%C5%9Bci%C3%B3%C5%82+Szaniec"
+  },
+  {
+   "id": "kolegiata-skalbmierz",
+   "nazwa": "Kolegiata w Skalbmierzu",
+   "miejscowosc": "Skalbmierz",
+   "wsp": [
+    50.31689,
+    20.39869
+   ],
+   "typ": "kosciol",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Romańsko-gotycka kolegiata przebudowana po trzęsieniu ziemi w 1443.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Ko%C5%9Bci%C3%B3%C5%82+%C5%9Bw.+Jana+Chrzciciela+Skalbmierz"
+  },
+  {
+   "id": "zelejowa",
+   "nazwa": "Zelejowa",
+   "miejscowosc": "Chęciny",
+   "wsp": [
+    50.8196,
+    20.4547
+   ],
+   "typ": "skaly",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Wapienna grań z dawnymi łomami marmuru i widokiem na zamek.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=G%C3%B3ra+Zelejowa+Ch%C4%99ciny"
+  },
+  {
+   "id": "palac-tarlow",
+   "nazwa": "Ruiny pałacu w Podzamczu Piekoszowskim",
+   "miejscowosc": "Podzamcze Piekoszowskie",
+   "wsp": [
+    50.8925,
+    20.48835
+   ],
+   "typ": "ruina",
+   "dodatkowe": [
+    "legenda"
+   ],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Barokowa ruina pałacu Tarłów, bliźniaka Pałacu Biskupów w Kielcach.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Pa%C5%82ac+Tar%C5%82%C3%B3w+Podzamcze+Piekoszowskie"
+  },
+  {
+   "id": "miedzianka",
+   "nazwa": "Góra Miedzianka",
+   "miejscowosc": "Miedzianka",
+   "wsp": [
+    50.847167,
+    20.358817
+   ],
+   "typ": "kopalnia",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Skalisty grzbiet z dawną kopalnią miedzi i najlepszym widokiem w okolicy Chęcin.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Rezerwat+G%C3%B3ra+Miedzianka"
+  },
+  {
+   "id": "diabelski-kamien-radomice",
+   "nazwa": "Diabelski Kamień w Radomicach",
+   "miejscowosc": "Radomice",
+   "wsp": [
+    50.751267,
+    20.692417
+   ],
+   "typ": "legenda",
+   "dodatkowe": [
+    "skaly"
+   ],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Głaz z piaskowca. Diabeł miał nim zasypać kościół w Lisowie, ale upuścił go w lesie.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Diabelski+Kamie%C5%84+Radomice"
+  },
+  {
+   "id": "palac-biskupow",
+   "nazwa": "Pałac Biskupów Krakowskich",
+   "miejscowosc": "Kielce",
+   "wsp": [
+    50.86934,
+    20.62762
+   ],
+   "typ": "muzeum",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Wczesnobarokowy pałac z oryginalnymi wnętrzami i plafonami, dziś Muzeum Narodowe.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Pa%C5%82ac+Biskup%C3%B3w+Krakowskich+Kielce"
+  },
+  {
+   "id": "karczowka",
+   "nazwa": "Karczówka",
+   "miejscowosc": "Kielce",
+   "wsp": [
+    50.867717,
+    20.588683
+   ],
+   "typ": "kosciol",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "XVII-wieczny klasztor na wzgórzu z widokiem na Kielce.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Karcz%C3%B3wka+Kielce"
+  },
+  {
+   "id": "diabelski-kamien-klonowka",
+   "nazwa": "Diabelski Kamień na Klonówce",
+   "miejscowosc": "Klonówka",
+   "wsp": [
+    50.9048,
+    20.76266
+   ],
+   "typ": "legenda",
+   "dodatkowe": [
+    "skaly"
+   ],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Blok kwarcytu z legendy o diabłach, które nie zdążyły zrzucić go na klasztor na Łysej Górze.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Diabelski+Kamie%C5%84+Klon%C3%B3wka"
+  },
+  {
+   "id": "oblegorek",
+   "nazwa": "Pałacyk Sienkiewicza w Oblęgorku",
+   "miejscowosc": "Oblęgorek",
+   "wsp": [
+    50.952583,
+    20.473183
+   ],
+   "typ": "dom",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Pałacyk podarowany pisarzowi przez naród w 1900, z oryginalnymi wnętrzami.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Muzeum+Henryka+Sienkiewicza+Obl%C4%99gorek"
+  },
+  {
+   "id": "kamien-michniowski",
+   "nazwa": "Kamień Michniowski",
+   "miejscowosc": "Michniów",
+   "wsp": [
+    50.998228,
+    20.874771
+   ],
+   "typ": "szczyt",
+   "dodatkowe": [
+    "jaskinia"
+   ],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Skałki na szczycie i jaskinia „Ponurego”, obok mauzoleum w Michniowie.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Kamie%C5%84+Michniowski"
+  },
+  {
+   "id": "palac-schoenberg",
+   "nazwa": "Ruiny pałacu Schoenbergów",
+   "miejscowosc": "Wąchock",
+   "wsp": [
+    51.078601,
+    21.015033
+   ],
+   "typ": "ruina",
+   "dodatkowe": [
+    "piec"
+   ],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Ruina XIX-wiecznej rezydencji fabrykantów nad Kamienną.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Ruiny+pa%C5%82acu+Schoenberg%C3%B3w+W%C4%85chock"
+  },
+  {
+   "id": "piekielko-szkuckie",
+   "nazwa": "Piekiełko Szkuckie",
+   "miejscowosc": "Szkucin",
+   "wsp": [
+    51.10725,
+    20.137317
+   ],
+   "typ": "skaly",
+   "dodatkowe": [
+    "legenda"
+   ],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Skałki ze zlepieńców sprzed milionów lat, w lesie i prawie bez ludzi.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Rezerwat+Piekie%C5%82ko+Szkuckie"
   }
  ]
 }
