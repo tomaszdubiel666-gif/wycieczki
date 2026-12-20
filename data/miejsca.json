@@ -1,0 +1,394 @@
+{
+ "miejsca": [
+  {
+   "id": "lysica",
+   "nazwa": "Łysica",
+   "miejscowosc": "Święta Katarzyna",
+   "wsp": [
+    50.89153,
+    20.89668
+   ],
+   "typ": "szczyt",
+   "dodatkowe": [],
+   "status": "odkryte",
+   "odkryte": "XI 2026",
+   "opis": "Najwyższy szczyt Gór Świętokrzyskich. Jodłowa puszcza i gołoborze tuż pod wierzchołkiem.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=%C5%81ysica+G%C3%B3ry+%C5%9Awi%C4%99tokrzyskie"
+  },
+  {
+   "id": "swiety-krzyz",
+   "nazwa": "Święty Krzyż",
+   "miejscowosc": "Nowa Słupia",
+   "wsp": [
+    50.8591,
+    21.0524
+   ],
+   "typ": "kosciol",
+   "dodatkowe": [
+    "legenda"
+   ],
+   "status": "odkryte",
+   "odkryte": "XI 2026",
+   "opis": "Klasztor na Łysej Górze, kamienny wał dawnego kultu i gołoborze. Według legendy miejsce sabatów czarownic.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Sanktuarium+%C5%9Awi%C4%99ty+Krzy%C5%BC+Nowa+S%C5%82upia"
+  },
+  {
+   "id": "jaskinia-raj",
+   "nazwa": "Jaskinia Raj",
+   "miejscowosc": "Dyminy",
+   "wsp": [
+    50.8585,
+    20.508
+   ],
+   "typ": "jaskinia",
+   "dodatkowe": [],
+   "status": "odkryte",
+   "odkryte": "XI 2026",
+   "opis": "Najpiękniej udekorowana naciekami jaskinia w Polsce. Mieszkali tu neandertalczycy.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Jaskinia+Raj+Dyminy"
+  },
+  {
+   "id": "gagaty-soltykowskie",
+   "nazwa": "Gagaty Sołtykowskie",
+   "miejscowosc": "Sołtyków",
+   "wsp": [
+    51.1461,
+    20.66257
+   ],
+   "typ": "skaly",
+   "dodatkowe": [],
+   "status": "odkryte",
+   "odkryte": "XI 2026",
+   "opis": "Stara glinianka z tropami dinozaurów sprzed ok. 200 mln lat, oglądana z drewnianych kładek.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Gagaty+So%C5%82tykowskie+rezerwat"
+  },
+  {
+   "id": "pieklo-pod-nieklaniem",
+   "nazwa": "Piekło pod Niekłaniem",
+   "miejscowosc": "Niekłań Wielki",
+   "wsp": [
+    51.18417,
+    20.6628
+   ],
+   "typ": "skaly",
+   "dodatkowe": [
+    "legenda"
+   ],
+   "status": "odkryte",
+   "odkryte": "XI 2026",
+   "opis": "Skały-grzyby z piaskowca w sosnowym lesie. Ich nazwa ma diabelski rodowód.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Piek%C5%82o+pod+Niek%C5%82aniem+rezerwat"
+  },
+  {
+   "id": "dab-bartek",
+   "nazwa": "Dąb Bartek",
+   "miejscowosc": "Zagnańsk",
+   "wsp": [
+    50.9875,
+    20.65
+   ],
+   "typ": "drzewo",
+   "dodatkowe": [],
+   "status": "odkryte",
+   "odkryte": "XI 2026",
+   "opis": "Najsłynniejsze drzewo w Polsce, ok. 700 lat. Legendy sadzają pod nim Kazimierza Wielkiego, Jagiełłę i Sobieskiego.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=D%C4%85b+Bartek+Zagna%C5%84sk"
+  },
+  {
+   "id": "kuzniaki",
+   "nazwa": "Kuźniaki i Perzowa Góra",
+   "miejscowosc": "Kuźniaki",
+   "wsp": [
+    50.97243,
+    20.38744
+   ],
+   "typ": "piec",
+   "dodatkowe": [
+    "kapliczka"
+   ],
+   "status": "odkryte",
+   "odkryte": "XI 2026",
+   "opis": "Ruiny dawnego pieca hutniczego i kaplica św. Rozalii wykuta w skale na Perzowej Górze.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Perzowa+G%C3%B3ra+Ku%C5%BAniaki"
+  },
+  {
+   "id": "zamek-checiny",
+   "nazwa": "Zamek w Chęcinach",
+   "miejscowosc": "Chęciny",
+   "wsp": [
+    50.7967,
+    20.46
+   ],
+   "typ": "zamek",
+   "dodatkowe": [],
+   "status": "odkryte",
+   "odkryte": "XI 2026",
+   "opis": "Królewski zamek na wapiennym wzgórzu z wieżą widokową na całą okolicę.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Zamek+Kr%C3%B3lewski+w+Ch%C4%99cinach"
+  },
+  {
+   "id": "kirkut-checiny",
+   "nazwa": "Cmentarz żydowski w Chęcinach",
+   "miejscowosc": "Chęciny",
+   "wsp": [
+    50.79577,
+    20.47022
+   ],
+   "typ": "cmentarz",
+   "dodatkowe": [],
+   "status": "odkryte",
+   "odkryte": "XI 2026",
+   "opis": "Kirkut na zboczu pod zamkiem, z macewami wśród drzew.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Cmentarz+%C5%BCydowski+Ch%C4%99ciny"
+  },
+  {
+   "id": "tokarnia",
+   "nazwa": "Park Etnograficzny w Tokarni",
+   "miejscowosc": "Tokarnia",
+   "wsp": [
+    50.76426,
+    20.43483
+   ],
+   "typ": "muzeum",
+   "dodatkowe": [
+    "drewniana"
+   ],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Największy skansen w Polsce, ponad 65 ha. Modrzewiowy kościół z Rogowa z 1763 roku z rokokowym wnętrzem.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Park+Etnograficzny+w+Tokarni"
+  },
+  {
+   "id": "jaskinia-zbojecka",
+   "nazwa": "Jaskinia Zbójecka i wąwóz Dule",
+   "miejscowosc": "Łagów",
+   "wsp": [
+    50.77729,
+    21.0865
+   ],
+   "typ": "jaskinia",
+   "dodatkowe": [
+    "legenda"
+   ],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Krótka jaskinia z naciekami i ścieżka „Śladami zbója Madeja” przez wąwóz Dule.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Jaskinia+Zb%C3%B3jecka+%C5%81ag%C3%B3w"
+  },
+  {
+   "id": "muzeum-mineralow",
+   "nazwa": "Muzeum Minerałów i Skamieniałości",
+   "miejscowosc": "Święta Katarzyna",
+   "wsp": [
+    50.9056,
+    20.8813
+   ],
+   "typ": "muzeum",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Prywatna kolekcja w dawnej piekarni. Największy w Polsce zbiór krzemienia.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Muzeum+Minera%C5%82%C3%B3w+i+Skamienia%C5%82o%C5%9Bci+%C5%9Awi%C4%99ta+Katarzyna"
+  },
+  {
+   "id": "kapliczka-zeromskiego",
+   "nazwa": "Kapliczka Żeromskiego",
+   "miejscowosc": "Święta Katarzyna",
+   "wsp": [
+    50.90343,
+    20.88094
+   ],
+   "typ": "kapliczka",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "XVIII-wieczna kapliczka przy starcie szlaku na Łysicę. Żeromski jako uczeń wyrył na niej swoje nazwisko.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Kapliczka+%C5%BBeromskiego+%C5%9Awi%C4%99ta+Katarzyna"
+  },
+  {
+   "id": "szklany-dom",
+   "nazwa": "Szklany Dom i dworek Żeromskiego",
+   "miejscowosc": "Ciekoty",
+   "wsp": [
+    50.91339,
+    20.80428
+   ],
+   "typ": "dom",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Odtworzony dworek z dzieciństwa pisarza i nowoczesne centrum z wystawą.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Szklany+Dom+Ciekoty"
+  },
+  {
+   "id": "krzemionki",
+   "nazwa": "Krzemionki",
+   "miejscowosc": "Sudół",
+   "wsp": [
+    50.97248,
+    21.49082
+   ],
+   "typ": "kopalnia",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Neolityczne kopalnie krzemienia pasiastego sprzed ok. 5 tys. lat, na liście UNESCO. Zejście pod ziemię z przewodnikiem.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Muzeum+Archeologiczne+i+Rezerwat+Krzemionki"
+  },
+  {
+   "id": "krzyztopor",
+   "nazwa": "Krzyżtopór",
+   "miejscowosc": "Ujazd",
+   "wsp": [
+    50.71412,
+    21.31032
+   ],
+   "typ": "ruina",
+   "dodatkowe": [
+    "legenda"
+   ],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Pałac w fortecy z XVII wieku, najbardziej monumentalna ruina w Polsce. Tyle okien, ile dni w roku, i Biała Dama.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Zamek+Krzy%C5%BCtop%C3%B3r+Ujazd"
+  },
+  {
+   "id": "ossolin",
+   "nazwa": "Ossolin",
+   "miejscowosc": "Ossolin",
+   "wsp": [
+    50.67389,
+    21.50667
+   ],
+   "typ": "ruina",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Kamienny most-łuk nad wąwozem, który prowadzi donikąd. Resztka rezydencji wysadzonej w 1816 roku.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Ruiny+zamku+Ossolin"
+  },
+  {
+   "id": "sandomierz",
+   "nazwa": "Sandomierz i wąwóz Królowej Jadwigi",
+   "miejscowosc": "Sandomierz",
+   "wsp": [
+    50.6797,
+    21.7489
+   ],
+   "typ": "starowka",
+   "dodatkowe": [
+    "skaly"
+   ],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Rynek, Brama Opatowska, zamek i lessowy wąwóz o ścianach do 15 m, z odsłoniętymi korzeniami drzew.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=W%C4%85w%C3%B3z+Kr%C3%B3lowej+Jadwigi+Sandomierz"
+  },
+  {
+   "id": "wislica",
+   "nazwa": "Wiślica: Płyta Orantów",
+   "miejscowosc": "Wiślica",
+   "wsp": [
+    50.3485,
+    20.6735
+   ],
+   "typ": "kosciol",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Pod kolegiatą Kazimierza Wielkiego romańska posadzka z ok. 1170 roku z modlącymi się postaciami.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Bazylika+kolegiacka+Wi%C5%9Blica"
+  },
+  {
+   "id": "stradow",
+   "nazwa": "Grodzisko w Stradowie",
+   "miejscowosc": "Stradów",
+   "wsp": [
+    50.3772,
+    20.4801
+   ],
+   "typ": "grodzisko",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Największe grodzisko w Polsce, wały do 12 m, prawdopodobnie gród Wiślan.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Grodzisko+w+Stradowie"
+  },
+  {
+   "id": "wola-zagojska",
+   "nazwa": "Wąwóz gipsowy w Woli Zagojskiej",
+   "miejscowosc": "Wola Zagojska",
+   "wsp": [
+    50.43821,
+    20.61464
+   ],
+   "typ": "skaly",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Wąwóz w gipsowej kueście z kryształami „jaskółcze ogony” długimi na ponad metr.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=W%C4%85w%C3%B3z+gipsowy+Wola+Zagojska"
+  },
+  {
+   "id": "synagoga-nowy-korczyn",
+   "nazwa": "Ruina synagogi w Nowym Korczynie",
+   "miejscowosc": "Nowy Korczyn",
+   "wsp": [
+    50.29777,
+    20.81143
+   ],
+   "typ": "synagoga",
+   "dodatkowe": [
+    "cmentarz"
+   ],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Klasycystyczna synagoga z kamienia rozebranego zamku królewskiego, bez dachu, z ocalałym aron ha-kodesz z lwami.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Synagoga+Nowy+Korczyn"
+  }
+ ]
+}

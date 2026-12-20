@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wycieczki Krajoznawcze</title>
+<meta name="description" content="Mapa miejsc wartych zobaczenia w Polsce: przyroda, ruiny, sacrum, legendy i dziwne muzea.">
+<meta name="theme-color" content="#0B1418">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="map" aria-label="Mapa Polski z miejscami" role="region"></div>
+
+<a class="brand-chip glass" href="#/" aria-label="Wycieczki Krajoznawcze, cała Polska">WYCIECZKI<br>KRAJOZNAWCZE</a>
+
+<aside id="panel" class="panel glass" data-sheet="1" aria-label="Panel nawigacji">
+  <header class="panel-head">
+    <a class="brand" href="#/">WYCIECZKI<br>KRAJOZNAWCZE</a>
+    <div class="head-row">
+      <div class="tabs" role="tablist">
+        <button role="tab" class="tab" data-tab="woj" aria-selected="true">Województwa</button>
+        <button role="tab" class="tab" data-tab="kat" aria-selected="false">Kategorie</button>
+      </div>
+      <div class="arrows">
+        <button class="arrow" data-sheet-dir="up" aria-label="Rozsuń panel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 10.5L8 6l4.5 4.5"/></svg></button>
+        <button class="arrow" data-sheet-dir="down" aria-label="Zwiń panel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 5.5L8 10l4.5-4.5"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <div class="panel-body scroll" id="panel-body"></div>
+  <footer class="panel-foot">
+    <div class="seg" role="group" aria-label="Pokaż miejsca">
+      <button data-status="all" aria-pressed="true">Wszystkie</button>
+      <button data-status="odkryte" aria-pressed="false"><span class="dot dot-on" aria-hidden="true"></span>Odkryte</button>
+      <button data-status="do-odkrycia" aria-pressed="false"><span class="dot dot-off" aria-hidden="true"></span>Do odkrycia</button>
+    </div>
+  </footer>
+</aside>
+
+<article id="card" class="card glass" hidden></article>
+
+<div class="controls glass" role="group" aria-label="Sterowanie mapą">
+  <button data-ctl="home">Cała Polska</button>
+  <button data-ctl="out" aria-label="Oddal mapę">−</button>
+  <button data-ctl="in" aria-label="Przybliż mapę">+</button>
+</div>
+
+<div id="tip" class="tip glass" role="tooltip" hidden></div>
+
+<noscript><p class="noscript">Ta strona potrzebuje JavaScriptu, żeby pokazać mapę.</p></noscript>
+
+<script src="vendor/maplibre-gl.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
