@@ -171,8 +171,8 @@
    "dodatkowe": [
     "drewniana"
    ],
-   "status": "do-odkrycia",
-   "odkryte": null,
+   "status": "odkryte",
+   "odkryte": "XII 2026",
    "opis": "Największy skansen w Polsce, ponad 65 ha. Modrzewiowy kościół z Rogowa z 1763 roku z rokokowym wnętrzem.",
    "ocena": null,
    "notatka": "",
@@ -258,8 +258,8 @@
    ],
    "typ": "kopalnia",
    "dodatkowe": [],
-   "status": "do-odkrycia",
-   "odkryte": null,
+   "status": "odkryte",
+   "odkryte": "XII 2026",
    "opis": "Neolityczne kopalnie krzemienia pasiastego sprzed ok. 5 tys. lat, na liście UNESCO. Zejście pod ziemię z przewodnikiem.",
    "ocena": null,
    "notatka": "",
@@ -389,6 +389,184 @@
    "ocena": null,
    "notatka": "",
    "mapy": "https://www.google.com/maps/search/?api=1&query=Synagoga+Nowy+Korczyn"
+  },
+  {
+   "id": "jaskinia-pieklo-skiby",
+   "nazwa": "Jaskinia Piekło pod Skibami",
+   "miejscowosc": "Skiby",
+   "wsp": [
+    50.83102,
+    20.43247
+   ],
+   "typ": "jaskinia",
+   "dodatkowe": [
+    "legenda"
+   ],
+   "status": "odkryte",
+   "odkryte": "XI 2026",
+   "opis": "Mała jaskinia w lesie. Według legendy to tędy diabły wyleciały z głazami na Łysą Górę.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Jaskinia+Piek%C5%82o+Skiby"
+  },
+  {
+   "id": "brama-piekielna",
+   "nazwa": "Brama Piekielna",
+   "miejscowosc": "Jastrzębia",
+   "wsp": [
+    51.077488,
+    20.744312
+   ],
+   "typ": "skaly",
+   "dodatkowe": [
+    "legenda"
+   ],
+   "status": "odkryte",
+   "odkryte": "XII 2026",
+   "opis": "Skalna brama z piaskowca w lasach pod Skarżyskiem, cel leśnej pętli z Jastrzębi.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Brama+Piekielna+Skar%C5%BCysko-Kamienna"
+  },
+  {
+   "id": "pieklo-dalejowskie",
+   "nazwa": "Piekło Dalejowskie",
+   "miejscowosc": "Skarżysko-Kamienna",
+   "wsp": [
+    51.079417,
+    20.75955
+   ],
+   "typ": "skaly",
+   "dodatkowe": [
+    "legenda"
+   ],
+   "status": "odkryte",
+   "odkryte": "XII 2026",
+   "opis": "Labirynt piaskowcowych skał w lesie, kilkanaście minut marszu od Bramy Piekielnej.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Piek%C5%82o+Dalejowskie+rezerwat"
+  },
+  {
+   "id": "opactwo-wachock",
+   "nazwa": "Opactwo cystersów w Wąchocku",
+   "miejscowosc": "Wąchock",
+   "wsp": [
+    51.074356,
+    21.013327
+   ],
+   "typ": "kosciol",
+   "dodatkowe": [],
+   "status": "odkryte",
+   "odkryte": "XII 2026",
+   "opis": "Romańskie opactwo cystersów z XIII wieku z kamiennym kapitularzem w pasy.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Opactwo+Cysters%C3%B3w+w+W%C4%85chocku"
+  },
+  {
+   "id": "pustelnia-zlotego-lasu",
+   "nazwa": "Pustelnia Złotego Lasu",
+   "miejscowosc": "Rytwiany",
+   "wsp": [
+    50.52028,
+    21.24194
+   ],
+   "typ": "kosciol",
+   "dodatkowe": [],
+   "status": "odkryte",
+   "odkryte": "XII 2026",
+   "opis": "XVII-wieczny erem kamedułów w lesie pod Rytwianami: kościół, domki pustelników, nocleg w dawnym klasztorze.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Pustelnia+Z%C5%82otego+Lasu+Rytwiany"
+  },
+  {
+   "id": "dziki-staw",
+   "nazwa": "Rezerwat Dziki Staw",
+   "miejscowosc": "Rytwiany",
+   "wsp": [
+    50.52367,
+    21.17583
+   ],
+   "typ": "woda",
+   "dodatkowe": [],
+   "status": "odkryte",
+   "odkryte": "XII 2026",
+   "opis": "Leśne jeziorko w starodrzewie, kilka kilometrów od Pustelni Złotego Lasu.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Rezerwat+przyrody+Dziki+Staw+Rytwiany"
+  },
+  {
+   "id": "sosna-welecz",
+   "nazwa": "Sosna na szczudłach",
+   "miejscowosc": "Wełecz",
+   "wsp": [
+    50.473067,
+    20.661333
+   ],
+   "typ": "drzewo",
+   "dodatkowe": [],
+   "status": "odkryte",
+   "odkryte": "XII 2026",
+   "opis": "Sosna stojąca na wysokich, odsłoniętych korzeniach jak na szczudłach, w Lesie Wełeckim pod Buskiem.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Sosna+na+szczud%C5%82ach+We%C5%82ecz"
+  },
+  {
+   "id": "kregi-kamienne",
+   "nazwa": "Kręgi Kamienne",
+   "miejscowosc": "Ćmińsk",
+   "wsp": [
+    50.968056,
+    20.576944
+   ],
+   "typ": "legenda",
+   "dodatkowe": [
+    "kapliczka"
+   ],
+   "status": "odkryte",
+   "odkryte": "XII 2026",
+   "opis": "Kamienne kręgi na Górze Grodowej, łączone z dawnym kultem, i leśna kaplica.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Rezerwat+Kr%C4%99gi+Kamienne+%C4%86mi%C5%84sk"
+  },
+  {
+   "id": "oczy-ziemi",
+   "nazwa": "Oczy Ziemi",
+   "miejscowosc": "Suchedniów",
+   "wsp": [
+    51.07166,
+    20.869931
+   ],
+   "typ": "kopalnia",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Dawny kamieniołom piaskowca Gębura. Na ścianie okrągłe „oczy”, ślady po otworach strzałowych.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Oczy+Ziemi+Suchedni%C3%B3w"
+  },
+  {
+   "id": "biale-lugi",
+   "nazwa": "Rezerwat Białe Ługi",
+   "miejscowosc": "Borków",
+   "wsp": [
+    50.77,
+    20.85
+   ],
+   "typ": "woda",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Największe torfowisko w regionie, nazwane od białej wełnianki. Kładka przez bagno.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Rezerwat+przyrody+Bia%C5%82e+%C5%81ugi"
   }
  ]
 }
