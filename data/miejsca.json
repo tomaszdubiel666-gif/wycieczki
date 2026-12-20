@@ -108,22 +108,40 @@
   },
   {
    "id": "kuzniaki",
-   "nazwa": "Kuźniaki i Perzowa Góra",
+   "nazwa": "Ruiny wielkiego pieca w Kuźniakach",
    "miejscowosc": "Kuźniaki",
+   "wsp": [
+    50.97648,
+    20.36027
+   ],
+   "typ": "piec",
+   "dodatkowe": [],
+   "status": "odkryte",
+   "odkryte": "XI 2026",
+   "opis": "Ruiny XVIII-wiecznego pieca hutniczego w kształcie ściętej piramidy, nad Łosośną. Teren prywatny, ogląda się zza płotu.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Ruiny+wielkiego+pieca+Ku%C5%BAniaki"
+  },
+  {
+   "id": "perzowa-gora",
+   "nazwa": "Perzowa Góra",
+   "miejscowosc": "Hucisko",
    "wsp": [
     50.97243,
     20.38744
    ],
-   "typ": "piec",
+   "typ": "kapliczka",
    "dodatkowe": [
-    "kapliczka"
+    "skaly",
+    "legenda"
    ],
    "status": "odkryte",
    "odkryte": "XI 2026",
-   "opis": "Ruiny dawnego pieca hutniczego i kaplica św. Rozalii wykuta w skale na Perzowej Górze.",
+   "opis": "Mur skalny na szczycie i kaplica św. Rozalii w grocie. Legenda łączy obraz świętej z Kazimierzem Wielkim.",
    "ocena": null,
    "notatka": "",
-   "mapy": "https://www.google.com/maps/search/?api=1&query=Perzowa+G%C3%B3ra+Ku%C5%BAniaki"
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Perzowa+G%C3%B3ra+kapliczka+Rozalii"
   },
   {
    "id": "zamek-checiny",
