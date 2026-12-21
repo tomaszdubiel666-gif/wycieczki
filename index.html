@@ -31,6 +31,7 @@
         <button class="arrow" data-sheet-dir="up" aria-label="Rozsuń panel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 10.5L8 6l4.5 4.5"/></svg></button>
         <button class="arrow" data-sheet-dir="down" aria-label="Zwiń panel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 5.5L8 10l4.5-4.5"/></svg></button>
       </div>
+    <button class="key" id="key" aria-label="Tryb edycji"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5l3 3-6.8 6.8-3.6.6.6-3.6Z M9 4l3 3"/></svg></button>
     </div>
   </header>
   <div class="panel-body scroll" id="panel-body"></div>
@@ -52,6 +53,12 @@
 </div>
 
 <div id="tip" class="tip glass" role="tooltip" hidden></div>
+
+<div id="toast" class="toast glass" role="status" aria-live="polite" hidden></div>
+
+<div id="dlg" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+  <div class="dlg-box glass"></div>
+</div>
 
 <div id="lb" class="lb" hidden role="dialog" aria-modal="true" aria-label="Zdjęcia">
   <div class="lb-top">

@@ -4,6 +4,20 @@ Interaktywna mapa miejsc w Polsce, które warto zobaczyć: przyroda, ruiny, sacr
 
 Strona: https://tomaszdubiel666-gif.github.io/wycieczki/
 
+## Edycja na stronie
+
+Przycisk z ołówkiem obok zakładek włącza tryb edycji. Potrzebny jest klucz dostępu z GitHuba (fine-grained personal access token) z dostępem tylko do repozytorium `wycieczki` i uprawnieniem **Contents: Read and write**. Klucz zostaje wyłącznie w przeglądarce, w której go wkleiłeś (localStorage). Nie trafia do repozytorium ani do kodu. Na każdym urządzeniu trzeba go wkleić osobno.
+
+W trybie edycji:
+
+- dwuklik na nazwie miejsca w liście albo na tytule karty zmienia nazwę (na telefonie: ołówek w karcie);
+- dwuklik na nazwie kategorii w zakładce Kategorie zmienia nazwę kategorii;
+- w karcie: główna kategoria (decyduje o ikonie) z listy, dodatkowe kategorie dodajesz przyciskiem „Dodaj kategorię” i usuwasz krzyżykiem;
+- kliknięcie statusu przełącza odkryte / do odkrycia (data odkrycia ustawia się na bieżący miesiąc);
+- „Dodaj zdjęcia” wgrywa zdjęcia: przeglądarka zmniejsza je do 2000 px, zapisuje jako WebP z miniaturą i usuwa metadane, w tym GPS; krzyżyk na miniaturze usuwa zdjęcie (drugie kliknięcie potwierdza).
+
+Każda zmiana to osobny commit w repozytorium. Ty widzisz ją od razu, inni po około minucie, gdy GitHub Pages przebuduje stronę. W trybie edycji dane wczytują się prosto z repozytorium, więc odświeżenie strony nigdy nie pokaże starszej wersji.
+
 ## Jak dodawać i zmieniać miejsca
 
 Najprościej przez czat z Claude: „dodaj na mapę te miejsca”, „oznacz Krzyżtopór jako odkryty, ocena 4, notatka: …”. Claude zmienia plik `data/miejsca.json` i wypycha zmianę, a strona aktualizuje się sama po około minucie.
@@ -43,7 +57,8 @@ Strona i repozytorium są publiczne, więc zdjęcia też. Jedno zdjęcie to oko�
 
 - Z daleka widać województwa z licznikami odkrytych miejsc.
 - Po wybraniu województwa mapa przybliża się do niego, a reszta kraju jest przygaszona. Przesuwać i oddalać można tylko w obrębie tego widoku. Kliknięcie sąsiedniego województwa, przy dowolnym przybliżeniu, przenosi na nie.
-- Podświetlana granica pochodzi z `data/wojewodztwa-kontur.geojson`: uproszczonej i zaokrąglonej wersji granic.
+- Granice województw na mapie pochodzą z `data/wojewodztwa-kontur.geojson`: to prawdziwe granice, w których tylko ostre załamania mają zaokrąglone narożniki (promień około 900 m). Odcinki proste zostają nietknięte, a wspólne granice sąsiadów są identyczne. Plik powstaje skryptem `python3 narzedzia/kontur.py` z `data/wojewodztwa.geojson`.
+- Miejsca, które z danego przybliżenia nachodziłyby na siebie, łączą się w kółko z liczbą. Przybliżenie albo kliknięcie kółka je rozdziela. Nazwy miejsc pokazują się tylko tam, gdzie mieszczą się bez zasłaniania innych ikon i nazw (próbują po prawej, lewej, nad i pod ikoną). Nazwę zawsze widać po najechaniu na miejsce i po jego wybraniu.
 
 ## Z czego to jest zrobione
 
