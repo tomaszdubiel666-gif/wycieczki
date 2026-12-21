@@ -91,10 +91,8 @@
     return p._groups.some(function (g) { return S.filter.groups.indexOf(g) >= 0; });
   }
   function placesIn(slug) {
-    return S.places.filter(function (p) { return p._woj === slug; }).sort(function (a, b) {
-      if (a.status !== b.status) return a.status === 'odkryte' ? -1 : 1;
-      return a.nazwa.localeCompare(b.nazwa, 'pl');
-    });
+    // order is fixed when data loads, so renaming or changing status never makes a row jump; a reload re-sorts
+    return S.places.filter(function (p) { return p._woj === slug; }).sort(function (a, b) { return a._rank - b._rank; });
   }
   function stanOf(w) { return w.found ? 'odkryte' : (w.total ? 'miejsca' : 'puste'); }
 
@@ -125,6 +123,10 @@
     S.groups.forEach(function (g) { S.groupById[g.id] = g; });
     S.byId = {};
     S.places = miejsca.miejsca.map(enrich);
+    S.places.slice().sort(function (a, b) {
+      if (a.status !== b.status) return a.status === 'odkryte' ? -1 : 1;
+      return a.nazwa.localeCompare(b.nazwa, 'pl');
+    }).forEach(function (p, i) { p._rank = i; });
     recount();
     refreshPlaces();
   }
@@ -616,7 +618,7 @@
     return h;
   }
 
-  function renderPanel() {
+  function renderPanel(stay) {
     renderTabs();
     var r = S.route, h;
     if (S.tab === 'kat') h = categoriesView();
@@ -627,7 +629,8 @@
     } else h = regionRows();
     var keep = body.scrollTop;
     body.innerHTML = h;
-    if (S.tab === 'woj' && r.name === 'place' && !PHONE.matches) {
+    if (stay) body.scrollTop = keep;
+    else if (S.tab === 'woj' && r.name === 'place' && !PHONE.matches) {
       body.scrollTop = keep;
       var act = $('.row.is-active', body);
       if (act) act.scrollIntoView({ block: 'nearest' });
@@ -746,7 +749,7 @@
       card.innerHTML = '';
     }
   }
-  function rerender() { renderPanel(); renderCard(false); }
+  function rerender() { renderPanel(true); renderCard(false); }
 
   /* ---------------- lightbox ---------------- */
 
