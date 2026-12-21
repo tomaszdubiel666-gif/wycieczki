@@ -339,7 +339,7 @@
         // hovered or selected place, always on top with its name
         { id: 'pin-hot', type: 'symbol', source: 'pts-dots', minzoom: TIER_MID, filter: ['in', ['get', 'id'], ['literal', []]],
           layout: { 'icon-image': ['get', 'icon'], 'icon-size': 1.22, 'icon-allow-overlap': true, 'icon-ignore-placement': true,
-            'text-field': ['get', 'nazwa'], 'text-font': ['Noto Sans Bold'], 'text-size': 13.5, 'text-anchor': 'left', 'text-offset': [1.55, 0],
+            'text-field': ['get', 'nazwa'], 'text-font': ['Noto Sans Bold'], 'text-size': 13.5, 'text-anchor': 'left', 'text-justify': 'left', 'text-max-width': 10, 'text-offset': [1.55, 0],
             'text-allow-overlap': true, 'text-ignore-placement': true },
           paint: { 'text-color': '#FFFFFF', 'text-halo-color': '#0B1418', 'text-halo-width': 1.8 } }
       ]
@@ -451,8 +451,12 @@
     return f.length ? f[0] : null;
   }
   function expandCluster(f) {
-    Promise.resolve(map.getSource('pts').getClusterExpansionZoom(f.properties.cluster_id)).then(function (z) {
-      map.easeTo({ center: f.geometry.coordinates, zoom: Math.min(z + 0.4, 15), duration: dur(800) });
+    // fit the whole group in view, so it opens into all of its places at once
+    Promise.resolve(map.getSource('pts').getClusterLeaves(f.properties.cluster_id, Infinity, 0)).then(function (leaves) {
+      var b = lineBounds(leaves.map(function (l) { return l.geometry.coordinates; }));
+      var pad = padding(S.route.name === 'place');
+      ['top', 'bottom', 'left', 'right'].forEach(function (k) { pad[k] += 50; });
+      map.fitBounds(b, { padding: pad, maxZoom: 15, duration: dur(900) });
     });
   }
 
@@ -670,9 +674,19 @@
     return h;
   }
 
+  function panelKey() {
+    var r = S.route;
+    if (S.tab === 'kat') return 'kat';
+    if (r.name === 'woj') return 'woj:' + r.slug;
+    if (r.name === 'place') return PHONE.matches ? 'card:' + r.id : 'woj:' + S.byId[r.id]._woj;
+    return 'home';
+  }
   function renderPanel(stay) {
     renderTabs();
-    var r = S.route, h;
+    var r = S.route, h, key = panelKey(), same = key === S.panelKey;
+    S.panelKey = key;
+    if (same) stay = true;
+    body.classList.toggle('anim', !same);
     if (S.tab === 'kat') h = categoriesView();
     else if (r.name === 'woj') h = regionView(r.slug);
     else if (r.name === 'place') {
@@ -681,8 +695,11 @@
     } else h = regionRows();
     var keep = body.scrollTop;
     body.innerHTML = h;
-    if (stay) body.scrollTop = keep;
-    else if (S.tab === 'woj' && r.name === 'place' && !PHONE.matches) {
+    if (stay) {
+      body.scrollTop = keep;
+      var a2 = S.tab === 'woj' && r.name === 'place' && !PHONE.matches && $('.row.is-active', body);
+      if (a2) a2.scrollIntoView({ block: 'nearest' });
+    } else if (S.tab === 'woj' && r.name === 'place' && !PHONE.matches) {
       body.scrollTop = keep;
       var act = $('.row.is-active', body);
       if (act) act.scrollIntoView({ block: 'nearest' });
@@ -769,17 +786,24 @@
     if (p._route) {
       var along = (p.miejsca || []).map(function (id) { return S.byId[id]; }).filter(Boolean);
       return '<div class="walk"><div class="walk-h">Trasa w jedną stronę</div>' + statsHTML(p, true) +
-        '<div class="walk-from"><span class="p">P</span>Start: ' + esc(p.start_nazwa) + (p.meta_nazwa ? ' → ' + esc(p.meta_nazwa) : '') + '</div>' +
+        '<div class="walk-from"><span class="p">P</span><span>Start: ' + esc(p.start_nazwa) + (p.meta_nazwa ? ' → ' + esc(p.meta_nazwa) : '') + '<br>' + navLink(p.start) + '</span></div>' +
         (p.wys ? '<div class="walk-from">Wysokość ' + p.wys[0] + '–' + p.wys[1] + ' m n.p.m.</div>' : '') + trailHTML(p.szlak) +
         (along.length ? '<div class="walk-h along">Po drodze</div>' + along.map(function (q) { return placeRow(q, false); }).join('') : '') + '</div>';
     }
     var w = walkOf(p);
     if (!w) return '';
     return '<div class="walk"><div class="walk-h">' + (w.petla ? 'Pętla piesza · tam i z powrotem inną drogą' : 'Dojście pieszo · w jedną stronę') + '</div>' + statsHTML(w, false) +
-      '<div class="walk-from"><span class="p">P</span>Start' + (w.petla ? ' i meta' : '') + ': ' + esc(w.start_nazwa) + '</div>' +
+      '<div class="walk-from"><span class="p">P</span><span>Start' + (w.petla ? ' i meta' : '') + ': ' + esc(w.start_nazwa) + '<br>' + navLink(w.start) + '</span></div>' +
       (w.tam ? '<div class="walk-from">Do samego miejsca ' + fmtKm(w.tam.km) + ' km, ' + fmtMin(w.tam.min) + '</div>' : '') +
       (w.opis ? '<div class="walk-from">' + esc(w.opis) + '</div>' : '') + trailHTML(w.szlak) + '</div>';
   }
+
+  function photosURL(p) {
+    var q = p._route ? p.nazwa : p.nazwa + ' ' + (p.miejscowosc || '');
+    return 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q.trim());
+  }
+  function navURL(pt) { return 'https://www.google.com/maps/dir/?api=1&destination=' + pt[0] + ',' + pt[1]; }
+  function navLink(pt) { return '<a class="walk-nav" href="' + esc(navURL(pt)) + '" target="_blank" rel="noopener">Nawiguj do P ↗</a>'; }
 
   function cardHTML(p, inline) {
     var on = p.status === 'odkryte';
@@ -798,8 +822,7 @@
       mine += '</div>';
     }
     var sib = siblings(p);
-    var wk = walkOf(p), to = p._route ? p.start : wk ? wk.start : p.wsp;
-    var dir = 'https://www.google.com/maps/dir/?api=1&destination=' + to[0] + ',' + to[1];
+    var dir = navURL(p._route ? p.start : p.wsp);
     var statusText = on ? 'ODKRYTE' + (p.odkryte ? ' · ' + esc(p.odkryte) : '') : 'DO ODKRYCIA';
     var status = ed
       ? '<button class="status ' + (on ? 'on' : 'off') + ' editable" data-act="status" title="Kliknij, żeby zmienić">' + statusText + '<span class="status-alt">' + (on ? '→ do odkrycia' : '→ odkryte') + '</span></button>'
@@ -813,8 +836,8 @@
       '<div>' + title + '<div class="where">' + esc([p._route ? '' : p.miejscowosc, woj ? woj.nazwa.toLowerCase() : ''].filter(Boolean).join(' · ')) + '</div></div>' +
       status +
       (p.opis ? '<p class="desc">' + esc(p.opis) + '</p>' : '') + walkHTML(p) + (p._route ? '' : galleryHTML(p)) + mine +
-      '<div class="actions">' + (p.mapy ? '<a class="btn primary" href="' + esc(p.mapy) + '" target="_blank" rel="noopener"><span>Google Maps</span><span aria-hidden="true">↗</span></a>' : '') +
-      '<a class="btn ' + (p.mapy ? 'outline' : 'primary') + '" href="' + esc(dir) + '" target="_blank" rel="noopener"><span>' + (to === p.wsp && !p._route ? 'Dojazd' : 'Dojazd na start') + '</span><span aria-hidden="true">↗</span></a></div>' +
+      '<div class="actions"><a class="btn primary" href="' + esc(p.mapy || dir) + '" target="_blank" rel="noopener"><span>Google Maps</span><span aria-hidden="true">↗</span></a>' +
+      '<a class="btn outline" href="' + esc(photosURL(p)) + '" target="_blank" rel="noopener"><span>Zdjęcia</span><span aria-hidden="true">↗</span></a></div>' +
       '<div class="pager"><a href="' + (sib.prev ? hrefOf(sib.prev.id) : '#') + '"' + (sib.prev ? '' : ' aria-disabled="true" tabindex="-1"') + '>← Poprzednie</a>' +
       '<a href="' + (sib.next ? hrefOf(sib.next.id) : '#') + '"' + (sib.next ? '' : ' aria-disabled="true" tabindex="-1"') + '>Następne →</a></div>' +
       '</div>';
@@ -1197,8 +1220,8 @@
     // left panel: one click opens, a double click renames (rows re-render on navigation, so we wait a moment)
     var clickT = null, clickKey = null;
     body.addEventListener('click', function (e) {
-      if (!S.edit || e.target.tagName === 'INPUT') return;
-      var row = e.target.closest('a[data-place]'), gname = e.target.closest('.cat .name');
+      if (!S.edit || (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox')) return;
+      var row = e.target.closest('a[data-place]'), catEl = e.target.closest('.cat'), gname = catEl && catEl.querySelector('.name');
       if (!row && !gname) return;
       var key = row ? 'p:' + row.getAttribute('data-place') : 'g:' + gname.getAttribute('data-gid');
       e.preventDefault();
