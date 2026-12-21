@@ -17,7 +17,7 @@
   var TOKEN_KEY = 'wk-klucz-edycji';
   var ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
   var ODK = ['==', ['get', 'status'], 'odkryte'];
-  var PIN_LAYERS = ['pin-hot', 'cluster', 'pins', 'pin-labels', 'dots'];
+  var PIN_LAYERS = ['pin-hot', 'cluster', 'pins', 'pin-labels', 'dots', 'routes-gorska', 'routes-spacerowa', 'walk-route'];
 
   var S = {
     places: [], byId: {}, types: {}, groups: [], groupById: {}, kat: null,
@@ -25,7 +25,8 @@
     filter: { groups: [], status: 'all' },
     tab: 'woj', route: { name: 'home' },
     sheet: 1, hoverWoj: null, selWoj: null, hotId: null, ready: false, moveToken: 0,
-    edit: false, saveQ: Promise.resolve()
+    edit: false, saveQ: Promise.resolve(),
+    routes: [], trasy: { dojscia: {}, trasy: [] }
   };
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -90,9 +91,22 @@
     if (!S.filter.groups.length) return true;
     return p._groups.some(function (g) { return S.filter.groups.indexOf(g) >= 0; });
   }
+  function allItems() { return S.places.concat(S.routes); }
+  function hrefOf(id) { var p = S.byId[id]; return (p && p._route ? '#/trasa/' : '#/miejsce/') + id; }
+  function walkOf(p) { return p && !p._route ? S.trasy.dojscia[p.id] : null; }
+  function fmtMin(m) { return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); }
+  function fmtKm(k) { return String(k).replace('.', ','); }
+  function lineBounds(coords) {
+    var b = [[180, 90], [-180, -90]];
+    coords.forEach(function (c) {
+      b[0][0] = Math.min(b[0][0], c[0]); b[0][1] = Math.min(b[0][1], c[1]);
+      b[1][0] = Math.max(b[1][0], c[0]); b[1][1] = Math.max(b[1][1], c[1]);
+    });
+    return b;
+  }
   function placesIn(slug) {
     // order is fixed when data loads, so renaming or changing status never makes a row jump; a reload re-sorts
-    return S.places.filter(function (p) { return p._woj === slug; }).sort(function (a, b) { return a._rank - b._rank; });
+    return allItems().filter(function (p) { return p._woj === slug; }).sort(function (a, b) { return a._rank - b._rank; });
   }
   function stanOf(w) { return w.found ? 'odkryte' : (w.total ? 'miejsca' : 'puste'); }
 
@@ -123,7 +137,11 @@
     S.groups.forEach(function (g) { S.groupById[g.id] = g; });
     S.byId = {};
     S.places = miejsca.miejsca.map(enrich);
-    S.places.slice().sort(function (a, b) {
+    S.routes = (S.trasy.trasy || []).map(function (t) {
+      var r = Object.assign({}, t, { _route: true, typ: 'trasa-' + t.typ, dodatkowe: [], wsp: t.start, miejscowosc: t.start_nazwa });
+      return enrich(r);
+    });
+    allItems().sort(function (a, b) {
       if (a.status !== b.status) return a.status === 'odkryte' ? -1 : 1;
       return a.nazwa.localeCompare(b.nazwa, 'pl');
     }).forEach(function (p, i) { p._rank = i; });
@@ -133,7 +151,7 @@
 
   function recount() {
     S.wojList.forEach(function (w) { w.total = 0; w.found = 0; });
-    S.places.forEach(function (p) {
+    allItems().forEach(function (p) {
       if (!p._woj) return;
       var w = S.wojBySlug[p._woj];
       w.total++; if (p.status === 'odkryte') w.found++;
@@ -154,7 +172,7 @@
   }
 
   function placesFC() {
-    return { type: 'FeatureCollection', features: S.places.filter(visible).map(function (p) {
+    return { type: 'FeatureCollection', features: allItems().filter(visible).map(function (p) {
       var on = p.status === 'odkryte';
       return { type: 'Feature', geometry: { type: 'Point', coordinates: p._lngLat },
         properties: { id: p.id, nazwa: p.nazwa, status: p.status, icon: 'ico-' + p.typ + '-' + (on ? 'on' : 'off'), sort: on ? 0 : 1 } };
@@ -165,6 +183,20 @@
     var fc = placesFC();
     map.getSource('pts').setData(fc);
     map.getSource('pts-dots').setData(fc);
+    map.getSource('routes').setData({ type: 'FeatureCollection', features: S.routes.filter(visible).map(function (r) {
+      return { type: 'Feature', geometry: { type: 'LineString', coordinates: r.linia },
+        properties: { id: r.id, typ: r.typ, status: r.status } };
+    }) });
+  }
+  /* the selected place's walking approach, or the selected route, drawn with its car start */
+  function refreshWalk() {
+    if (!S.ready) return;
+    var p = S.route.name === 'place' ? S.byId[S.route.id] : null, w = walkOf(p), fs = [];
+    var line = p && p._route ? p.linia : w ? w.linia : null;
+    var start = p && p._route ? p.start : w ? w.start : null;
+    if (line) fs.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: line }, properties: { kind: p._route ? 'route' : 'walk' } });
+    if (start) fs.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [start[1], start[0]] }, properties: { kind: 'start' } });
+    map.getSource('walk').setData({ type: 'FeatureCollection', features: fs });
   }
 
   /* ---------------- map style ---------------- */
@@ -183,7 +215,9 @@
         mask: { type: 'geojson', data: EMPTY },
         pts: { type: 'geojson', data: EMPTY, cluster: true, clusterRadius: 32, clusterMaxZoom: 13, clusterMinPoints: 2,
           clusterProperties: { found: ['+', ['case', ODK, 1, 0]] } },
-        'pts-dots': { type: 'geojson', data: EMPTY }
+        'pts-dots': { type: 'geojson', data: EMPTY },
+        routes: { type: 'geojson', data: EMPTY },
+        walk: { type: 'geojson', data: EMPTY }
       },
       layers: [
         { id: 'bg', type: 'background', paint: { 'background-color': '#111A1D' } },
@@ -269,6 +303,30 @@
             'text-anchor': ['match', ['get', 'stan'], 'puste', 'center', 'top'] },
           paint: { 'text-color': ['match', ['get', 'stan'], 'puste', '#6E7B80', '#DCE2E0'], 'text-halo-color': '#111A1D', 'text-halo-width': 1.2,
             'text-opacity': ['interpolate', ['linear'], ['zoom'], 7, 1, 7.6, 0] } },
+        // routes: solid line for mountain routes, dashed for walks
+        { id: 'routes-gorska', type: 'line', source: 'routes', minzoom: 6.8, filter: ['==', ['get', 'typ'], 'trasa-gorska'],
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: { 'line-color': ['case', ODK, LIME, '#C3CCC9'], 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 1.6, 12, 3.2],
+            'line-opacity': ['interpolate', ['linear'], ['zoom'], 6.8, 0, 7.6, 0.75] } },
+        { id: 'routes-spacerowa', type: 'line', source: 'routes', minzoom: 6.8, filter: ['==', ['get', 'typ'], 'trasa-spacerowa'],
+          layout: { 'line-join': 'round' },
+          paint: { 'line-color': ['case', ODK, LIME, '#C3CCC9'], 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 1.6, 12, 3.2],
+            'line-dasharray': [1.6, 1.4], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 6.8, 0, 7.6, 0.75] } },
+        // selected: walking approach (dashed) or the whole route (bright), with the car start
+        { id: 'walk-casing', type: 'line', source: 'walk', filter: ['==', ['geometry-type'], 'LineString'],
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: { 'line-color': '#081013', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 5, 14, 8], 'line-opacity': 0.8 } },
+        { id: 'walk-route', type: 'line', source: 'walk', filter: ['==', ['get', 'kind'], 'route'],
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: { 'line-color': LIME, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2.6, 14, 4.5] } },
+        { id: 'walk-line', type: 'line', source: 'walk', filter: ['==', ['get', 'kind'], 'walk'],
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: { 'line-color': LIME, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2.4, 14, 4], 'line-dasharray': [0.1, 1.9] } },
+        { id: 'walk-start', type: 'circle', source: 'walk', filter: ['==', ['get', 'kind'], 'start'],
+          paint: { 'circle-radius': 11, 'circle-color': '#0B1418', 'circle-stroke-color': LIME, 'circle-stroke-width': 2 } },
+        { id: 'walk-start-p', type: 'symbol', source: 'walk', filter: ['==', ['get', 'kind'], 'start'],
+          layout: { 'text-field': 'P', 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-allow-overlap': true, 'text-ignore-placement': true },
+          paint: { 'text-color': LIME } },
         // far away: every place is a small dot
         { id: 'dots', type: 'circle', source: 'pts-dots', maxzoom: TIER_MID, paint: {
           'circle-radius': ['case', ODK, 5, 3.8],
@@ -348,7 +406,7 @@
     });
     map.touchZoomRotate.disableRotation();
     window.__mapa = map;
-    map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Granice województw: PRG, GUGiK' }), 'bottom-right');
+    map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Granice województw: PRG, GUGiK · Szlaki © OpenStreetMap · Wysokości EU-DEM' }), 'bottom-right');
     map.on('styleimagemissing', function (e) {
       if (map.hasImage(e.id)) return;
       var img = drawImage(e.id);
@@ -374,7 +432,7 @@
         setHoverWoj(null);
         map.getCanvas().style.cursor = 'pointer';
         if (f.layer.id === 'cluster') { setHot(null); hideTip(); }
-        else { setHot(f.properties.id); showTip(S.byId[f.properties.id], e.point); }
+        else if (f.properties.id) { setHot(f.properties.id); showTip(S.byId[f.properties.id], e.point); }
         return;
       }
       setHot(null);
@@ -392,7 +450,8 @@
       hideTip();
       if (f) {
         if (f.layer.id === 'cluster') expandCluster(f);
-        else go('#/miejsce/' + f.properties.id);
+        else if (f.properties.id) go(hrefOf(f.properties.id));
+        else if (S.route.name === 'place') go(hrefOf(S.route.id));
         return;
       }
       var w = map.queryRenderedFeatures(e.point, { layers: ['woj-fill'] });
@@ -402,7 +461,7 @@
   }
 
   function hitPlace(pt) {
-    var f = map.queryRenderedFeatures([[pt.x - 3, pt.y - 3], [pt.x + 3, pt.y + 3]], { layers: PIN_LAYERS });
+    var f = map.queryRenderedFeatures([[pt.x - 4, pt.y - 4], [pt.x + 4, pt.y + 4]], { layers: PIN_LAYERS });
     return f.length ? f[0] : null;
   }
   function expandCluster(f) {
@@ -521,7 +580,7 @@
   function parse() {
     var h = location.hash.replace(/^#\/?/, '').split('/');
     if (h[0] === 'woj' && S.wojBySlug[h[1]]) return { name: 'woj', slug: h[1] };
-    if (h[0] === 'miejsce' && S.byId[h[1]]) return { name: 'place', id: h[1] };
+    if ((h[0] === 'miejsce' || h[0] === 'trasa') && S.byId[h[1]]) return { name: 'place', id: h[1] };
     return { name: 'home' };
   }
 
@@ -535,7 +594,8 @@
     if (!S.ready) return;
     var place = r.name === 'place' ? S.byId[r.id] : null;
     refreshHot();
-    if (place) selMarker.setLngLat(place._lngLat).addTo(map); else selMarker.remove();
+    refreshWalk();
+    if (place && !place._route) selMarker.setLngLat(place._lngLat).addTo(map); else selMarker.remove();
     var region = currentRegion();
     setSelWoj(region);
     var token = ++S.moveToken, instant = first || REDUCED;
@@ -550,9 +610,14 @@
     if (r.name === 'woj') {
       map.fitBounds(S.wojBySlug[r.slug].bbox, { padding: padding(false), duration: instant ? 0 : 1800, maxZoom: 9 });
     } else if (place) {
-      var opts = { center: place._lngLat, zoom: Math.max(map.getZoom(), 11.2), padding: padding(true) };
-      if (instant) map.jumpTo(opts);
-      else map.flyTo(Object.assign(opts, { duration: 1900, curve: 1.5, essential: true }));
+      var wk = walkOf(place), line = place._route ? place.linia : wk ? wk.linia.concat([place._lngLat]) : null;
+      if (line) {
+        map.fitBounds(lineBounds(line), { padding: padding(true), maxZoom: place._route ? 13 : 14.5, duration: instant ? 0 : 1900, essential: true });
+      } else {
+        var opts = { center: place._lngLat, zoom: Math.max(map.getZoom(), 11.2), padding: padding(true) };
+        if (instant) map.jumpTo(opts);
+        else map.flyTo(Object.assign(opts, { duration: 1900, curve: 1.5, essential: true }));
+      }
     }
     if (instant) lock();
   }
@@ -582,9 +647,10 @@
 
   function placeRow(p, active) {
     var on = p.status === 'odkryte';
-    return '<a class="row' + (active ? ' is-active' : '') + '" href="#/miejsce/' + p.id + '" data-place="' + p.id + '">' +
+    var sub = p._route ? (S.types[p.typ] ? S.types[p.typ].nazwa : 'Trasa') + ' · ' + fmtKm(p.km) + ' km · ' + fmtMin(p.min) : p.miejscowosc;
+    return '<a class="row' + (active ? ' is-active' : '') + '" href="' + hrefOf(p.id) + '" data-place="' + p.id + '">' +
       '<span class="tok ' + (on ? 'on' : 'off') + '">' + icon(p.typ) + '</span>' +
-      '<span class="grow"><span class="nm">' + esc(p.nazwa) + '</span><span class="small">' + esc(p.miejscowosc) + '</span></span></a>';
+      '<span class="grow"><span class="nm">' + esc(p.nazwa) + '</span><span class="small">' + esc(sub) + '</span></span></a>';
   }
 
   function regionView(slug, activeId) {
@@ -601,7 +667,7 @@
 
   function categoriesView() {
     var counts = {};
-    S.places.forEach(function (p) {
+    allItems().forEach(function (p) {
       if (S.filter.status !== 'all' && p.status !== S.filter.status) return;
       p._groups.forEach(function (g) { counts[g] = (counts[g] || 0) + 1; });
     });
@@ -611,8 +677,8 @@
         '<input type="checkbox" data-group="' + g.id + '"' + (on ? ' checked' : '') + (n || on ? '' : ' disabled') + '>' +
         icon(g.ikona) + '<span class="name" data-gid="' + g.id + '">' + esc(g.nazwa) + '</span><span class="count">' + n + '</span></label>';
     }).join('');
-    var shown = S.places.filter(visible).length;
-    h += '<div class="cat-foot"><span>Na mapie ' + shown + ' z ' + S.places.length + ' miejsc</span>' +
+    var shown = allItems().filter(visible).length;
+    h += '<div class="cat-foot"><span>Na mapie ' + shown + ' z ' + allItems().length + ' miejsc</span>' +
       '<button class="btn-ghost" data-clear' + (S.filter.groups.length ? '' : ' disabled') + '>Wyczyść</button></div>';
     if (S.edit) h += '<p class="edit-hint">Dwuklik na nazwie kategorii zmienia nazwę.</p>';
     return h;
@@ -647,6 +713,7 @@
 
   function typeOptions(selected, exclude) {
     return S.groups.map(function (g) {
+      if (g.id === 'trasy') return '';
       var opts = Object.keys(S.types).filter(function (t) { return S.types[t].grupa === g.id && exclude.indexOf(t) < 0; });
       if (!opts.length) return '';
       return '<optgroup label="' + esc(g.nazwa) + '">' + opts.map(function (t) {
@@ -699,8 +766,36 @@
     return h + '</div>';
   }
 
+  var TRAIL = { 'czerwony': 1, 'niebieski': 1, 'zielony': 1, 'żółty': 1, 'czarny': 1 };
+  function trailHTML(list) {
+    if (!list || !list.length) return '';
+    return '<span class="trail">' + list.map(function (c) {
+      return '<span class="tr" data-c="' + (TRAIL[c] ? esc(c) : '') + '"></span>szlak ' + esc(c);
+    }).join(', ') + '</span>';
+  }
+  function statsHTML(x, route) {
+    var s = '<span><b>' + fmtKm(x.km) + '</b> km</span><span><b>' + fmtMin(x.min) + '</b></span>';
+    if (x.gora) s += '<span>↑ <b>' + x.gora + '</b> m</span>';
+    if (route && x.dol) s += '<span>↓ <b>' + x.dol + '</b> m</span>';
+    return '<div class="walk-stats">' + s + '</div>';
+  }
+  function walkHTML(p) {
+    if (p._route) {
+      var along = (p.miejsca || []).map(function (id) { return S.byId[id]; }).filter(Boolean);
+      return '<div class="walk"><div class="walk-h">Trasa w jedną stronę</div>' + statsHTML(p, true) +
+        '<div class="walk-from"><span class="p">P</span>Start: ' + esc(p.start_nazwa) + (p.meta_nazwa ? ' → ' + esc(p.meta_nazwa) : '') + '</div>' +
+        (p.wys ? '<div class="walk-from">Wysokość ' + p.wys[0] + '–' + p.wys[1] + ' m n.p.m.</div>' : '') + trailHTML(p.szlak) +
+        (along.length ? '<div class="walk-h along">Po drodze</div>' + along.map(function (q) { return placeRow(q, false); }).join('') : '') + '</div>';
+    }
+    var w = walkOf(p);
+    if (!w) return '';
+    return '<div class="walk"><div class="walk-h">Dojście pieszo</div>' + statsHTML(w, false) +
+      '<div class="walk-from"><span class="p">P</span>Start: ' + esc(w.start_nazwa) + '</div>' + trailHTML(w.szlak) + '</div>';
+  }
+
   function cardHTML(p, inline) {
     var on = p.status === 'odkryte';
+    var ed = S.edit && !p._route;
     var woj = p._woj ? S.wojBySlug[p._woj] : null;
     var close = woj ? '#/woj/' + woj.slug : '#/';
     var mine = '';
@@ -715,24 +810,25 @@
       mine += '</div>';
     }
     var sib = siblings(p);
-    var dir = 'https://www.google.com/maps/dir/?api=1&destination=' + p.wsp[0] + ',' + p.wsp[1];
+    var wk = walkOf(p), to = p._route ? p.start : wk ? wk.start : p.wsp;
+    var dir = 'https://www.google.com/maps/dir/?api=1&destination=' + to[0] + ',' + to[1];
     var statusText = on ? 'ODKRYTE' + (p.odkryte ? ' · ' + esc(p.odkryte) : '') : 'DO ODKRYCIA';
-    var status = S.edit
+    var status = ed
       ? '<button class="status ' + (on ? 'on' : 'off') + ' editable" data-act="status" title="Kliknij, żeby zmienić">' + statusText + '<span class="status-alt">' + (on ? '→ do odkrycia' : '→ odkryte') + '</span></button>'
       : '<span class="status ' + (on ? 'on' : 'off') + '">' + statusText + '</span>';
-    var title = '<h1' + (S.edit ? ' data-rename="' + esc(p.id) + '" title="Dwuklik zmienia nazwę"' : '') + '>' + esc(p.nazwa) + '</h1>';
+    var title = '<h1' + (ed ? ' data-rename="' + esc(p.id) + '" title="Dwuklik zmienia nazwę"' : '') + '>' + esc(p.nazwa) + '</h1>';
     return '<div class="' + (inline ? 'card-inline' : 'card-content') + '" data-pid="' + esc(p.id) + '">' +
       '<div class="card-top"><span class="badge ' + (on ? 'on' : 'off') + '">' + icon(p.typ) + '</span>' +
-      '<div class="card-top-r">' + (S.edit ? '<button class="x" data-act="rename" aria-label="Zmień nazwę">✎</button>' : '') +
+      '<div class="card-top-r">' + (ed ? '<button class="x" data-act="rename" aria-label="Zmień nazwę">✎</button>' : '') +
       '<a class="x" href="' + close + '" aria-label="Zamknij kartę miejsca">×</a></div></div>' +
-      chipsHTML(p) +
-      '<div>' + title + '<div class="where">' + esc(p.miejscowosc) + (woj ? ' · ' + esc(woj.nazwa.toLowerCase()) : '') + '</div></div>' +
+      (p._route ? '<div class="chips"><span class="chip main">' + icon(p.typ) + esc(S.types[p.typ] ? S.types[p.typ].nazwa : 'Trasa') + '</span></div>' : chipsHTML(p)) +
+      '<div>' + title + '<div class="where">' + esc([p._route ? '' : p.miejscowosc, woj ? woj.nazwa.toLowerCase() : ''].filter(Boolean).join(' · ')) + '</div></div>' +
       status +
-      '<p class="desc">' + esc(p.opis) + '</p>' + galleryHTML(p) + mine +
-      '<div class="actions"><a class="btn primary" href="' + esc(p.mapy) + '" target="_blank" rel="noopener"><span>Google Maps</span><span aria-hidden="true">↗</span></a>' +
-      '<a class="btn outline" href="' + esc(dir) + '" target="_blank" rel="noopener"><span>Dojazd</span><span aria-hidden="true">↗</span></a></div>' +
-      '<div class="pager"><a href="' + (sib.prev ? '#/miejsce/' + sib.prev.id : '#') + '"' + (sib.prev ? '' : ' aria-disabled="true" tabindex="-1"') + '>← Poprzednie</a>' +
-      '<a href="' + (sib.next ? '#/miejsce/' + sib.next.id : '#') + '"' + (sib.next ? '' : ' aria-disabled="true" tabindex="-1"') + '>Następne →</a></div>' +
+      (p.opis ? '<p class="desc">' + esc(p.opis) + '</p>' : '') + walkHTML(p) + (p._route ? '' : galleryHTML(p)) + mine +
+      '<div class="actions">' + (p.mapy ? '<a class="btn primary" href="' + esc(p.mapy) + '" target="_blank" rel="noopener"><span>Google Maps</span><span aria-hidden="true">↗</span></a>' : '') +
+      '<a class="btn ' + (p.mapy ? 'outline' : 'primary') + '" href="' + esc(dir) + '" target="_blank" rel="noopener"><span>' + (to === p.wsp && !p._route ? 'Dojazd' : 'Dojazd na start') + '</span><span aria-hidden="true">↗</span></a></div>' +
+      '<div class="pager"><a href="' + (sib.prev ? hrefOf(sib.prev.id) : '#') + '"' + (sib.prev ? '' : ' aria-disabled="true" tabindex="-1"') + '>← Poprzednie</a>' +
+      '<a href="' + (sib.next ? hrefOf(sib.next.id) : '#') + '"' + (sib.next ? '' : ' aria-disabled="true" tabindex="-1"') + '>Następne →</a></div>' +
       '</div>';
   }
 
@@ -938,7 +1034,7 @@
   }
 
   function startRename(kind, id, el) {
-    if (!el || !S.edit) return;
+    if (!el || !S.edit || (kind === 'p' && S.byId[id] && S.byId[id]._route)) return;
     var cur = kind === 'p' ? S.byId[id].nazwa : S.groupById[id].nazwa;
     var inp = document.createElement('input');
     inp.className = 'rename';
@@ -1301,9 +1397,11 @@
   bindUI();
   bindGallery();
   bindEditing();
-  Promise.all([loadContent(), getJSON('data/wojewodztwa-kontur.geojson'), getJSON('data/wojewodztwa-etykiety.geojson')])
+  Promise.all([loadContent(), getJSON('data/wojewodztwa-kontur.geojson'), getJSON('data/wojewodztwa-etykiety.geojson'),
+    getJSON('data/trasy.json').catch(function () { return { dojscia: {}, trasy: [] }; })])
     .then(function (d) {
       initGeo(d[1], d[2]);
+      S.trasy = d[3];
       setData(d[0][0], d[0][1]);
       if (S.edit) { document.body.classList.add('editing'); $('#key').setAttribute('aria-pressed', 'true'); }
       S.route = parse();

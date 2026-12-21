@@ -1,0 +1,38 @@
+{
+ "trasy": [
+  {
+   "id": "grzbiet-lysogorow",
+   "nazwa": "Grzbiet Łysogórów: Święta Katarzyna – Święty Krzyż",
+   "typ": "gorska",
+   "szlak": "czerwony",
+   "start_auto": true,
+   "punkty": [
+    [
+     50.9061,
+     20.8806
+    ],
+    [
+     50.89153,
+     20.89668
+    ],
+    [
+     50.8591,
+     21.0524
+    ]
+   ],
+   "bbox": [
+    50.835,
+    20.85,
+    50.925,
+    21.075
+   ],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Cały trawers Łysogórów czerwonym szlakiem: Łysica, gołoborze i Łysiec w jeden dzień. Trasa w jedną stronę, więc powrót na start trzeba zaplanować osobno.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=%C5%9Awi%C4%99ta+Katarzyna+%C5%81ysica+szlak+czerwony",
+   "meta_nazwa": "Święty Krzyż"
+  }
+ ]
+}

@@ -60,11 +60,24 @@ Strona i repozytorium są publiczne, więc zdjęcia też. Jedno zdjęcie to oko�
 - Granice województw na mapie pochodzą z `data/wojewodztwa-kontur.geojson`: to prawdziwe granice, w których tylko ostre załamania mają zaokrąglone narożniki (promień około 900 m). Odcinki proste zostają nietknięte, a wspólne granice sąsiadów są identyczne. Plik powstaje skryptem `python3 narzedzia/kontur.py` z `data/wojewodztwa.geojson`.
 - Miejsca, które z danego przybliżenia nachodziłyby na siebie, łączą się w kółko z liczbą. Przybliżenie albo kliknięcie kółka je rozdziela. Nazwy miejsc pokazują się tylko tam, gdzie mieszczą się bez zasłaniania innych ikon i nazw (próbują po prawej, lewej, nad i pod ikoną). Nazwę zawsze widać po najechaniu na miejsce i po jego wybraniu.
 
+## Dojścia piesze i trasy
+
+Jeśli do miejsca idzie się od samochodu dłużej niż 15 minut w jedną stronę, po jego wybraniu mapa pokazuje znak P (parking albo koniec publicznej drogi) i przerywaną ścieżkę. W karcie jest blok „Dojście pieszo”: kilometry, czas, podejście i kolor szlaku, a przycisk „Dojazd na start” prowadzi nawigację do P.
+
+Trasy (górskie i spacerowe) to osobne obiekty z własną kartą, linią na mapie i listą miejsc po drodze. Opisuje je `data/trasy-definicje.json`: punkty, przez które trasa ma przejść, i preferowany kolor szlaku.
+
+Wszystko liczy skrypt `narzedzia/trasy.py` z danych OpenStreetMap (paczka województwa z [Geofabrik](https://download.geofabrik.de/europe/poland.html)) i wysokości terenu EU-DEM ([opentopodata.org](https://www.opentopodata.org)). Czas: 4 km/h po płaskim, +10 min na każde 100 m podejścia, +3 min na 100 m zejścia. Wynik ląduje w `data/trasy.json`.
+
+```
+python3 narzedzia/trasy.py swietokrzyskie-latest.osm.pbf
+```
+
 ## Z czego to jest zrobione
 
 - Strona statyczna na GitHub Pages, bez serwera i bez opłat.
 - Mapa: [MapLibre GL JS](https://maplibre.org) (licencja BSD) z kafelkami [OpenFreeMap](https://openfreemap.org) i danymi © [OpenStreetMap](https://www.openstreetmap.org/copyright).
 - Granice województw: Państwowy Rejestr Granic (GUGiK), w wersji uproszczonej z [polska-geojson](https://github.com/ppatrzyk/polska-geojson) (MIT).
+- Szlaki i ścieżki: © współtwórcy [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL); wysokości: EU-DEM (Copernicus).
 - Kroje: Space Grotesk i IBM Plex Mono (Google Fonts).
 
 Strona jest publiczna: każdy, kto ma link, może ją zobaczyć.

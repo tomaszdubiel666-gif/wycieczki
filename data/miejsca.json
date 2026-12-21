@@ -201,8 +201,8 @@
    "nazwa": "Jaskinia Zbójecka i wąwóz Dule",
    "miejscowosc": "Łagów",
    "wsp": [
-    50.77729,
-    21.0865
+    50.78257,
+    21.09244
    ],
    "typ": "jaskinia",
    "dodatkowe": [
@@ -1194,23 +1194,6 @@
    "ocena": null,
    "notatka": "",
    "mapy": "https://www.google.com/maps/search/?api=1&query=Muzeum+Staro%C5%BCytnego+Hutnictwa+Nowa+S%C5%82upia"
-  },
-  {
-   "id": "grzbiet-lysogorow",
-   "nazwa": "Grzbiet Łysogórów: Święta Katarzyna – Święty Krzyż",
-   "miejscowosc": "Święta Katarzyna",
-   "wsp": [
-    50.90611,
-    20.88056
-   ],
-   "typ": "szczyt",
-   "dodatkowe": [],
-   "status": "do-odkrycia",
-   "odkryte": null,
-   "opis": "Cały trawers Łysogórów czerwonym szlakiem, ok. 18 km, z Łysicą i Łyśćcem w jeden dzień. Punkt na mapie to start w Świętej Katarzynie.",
-   "ocena": null,
-   "notatka": "",
-   "mapy": "https://www.google.com/maps/search/?api=1&query=%C5%9Awi%C4%99ta+Katarzyna+%C5%81ysica+szlak+czerwony"
   }
  ]
 }

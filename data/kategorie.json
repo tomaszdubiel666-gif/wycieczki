@@ -11,6 +11,11 @@
    "ikona": "szczyt"
   },
   {
+   "id": "trasy",
+   "nazwa": "Trasy",
+   "ikona": "trasa-gorska"
+  },
+  {
    "id": "zamki",
    "nazwa": "Zamki i rezydencje",
    "ikona": "zamek"
@@ -156,6 +161,16 @@
    "nazwa": "Wiatrak i młyn",
    "grupa": "przemysl",
    "d": "M8 14V7.5M8 7.5L3.5 3M8 7.5l4.5-4.5M8 7.5L3.5 12M8 7.5l4.5 4.5M6 14h4"
+  },
+  "trasa-gorska": {
+   "nazwa": "Trasa górska",
+   "grupa": "trasy",
+   "d": "M1.5 13.5L5.5 6l2.6 4.2L10.5 7l4 6.5Z M3.5 6V2.5h3l-1 1 1 1h-3"
+  },
+  "trasa-spacerowa": {
+   "nazwa": "Trasa spacerowa",
+   "grupa": "trasy",
+   "d": "M5 2.5c1.4 0 2 1.4 2 3.2S6.3 8.5 5 8.5 3 7.4 3 5.7 3.6 2.5 5 2.5Z M11 7.5c1.4 0 2 1.4 2 3.2s-.7 2.8-2 2.8-2-1.1-2-2.8.6-3.2 2-3.2Z"
   }
  }
 }
