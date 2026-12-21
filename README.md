@@ -22,9 +22,28 @@ Każde miejsce w `data/miejsca.json` ma pola:
 | `opis` | krótki opis |
 | `ocena` | 1–5 albo `null` |
 | `notatka` | Twoja notatka, może być pusta |
-| `mapy` | link do wizytówki w Google Maps (tam są zdjęcia) |
+| `mapy` | link do wizytówki w Google Maps |
+| `zdjecia` | własne zdjęcia (opcjonalne), patrz niżej |
 
 Województwo każde miejsce dostaje automatycznie ze współrzędnych.
+
+## Własne zdjęcia
+
+Wyślij zdjęcia Claude w czacie z nazwą miejsca. Claude uruchamia:
+
+```
+python3 narzedzia/dodaj_zdjecia.py <id-miejsca> zdjecie1.jpg "zdjecie2.jpg=Podpis"
+```
+
+Skrypt zmniejsza zdjęcia do 2000 px, zapisuje je jako WebP z miniaturą i **usuwa metadane, w tym lokalizację GPS**. Pliki lądują w `zdjecia/<id-miejsca>/`, a wpis w polu `zdjecia` miejsca. Na karcie pojawiają się miniatury, a po kliknięciu galeria na cały ekran.
+
+Strona i repozytorium są publiczne, więc zdjęcia też. Jedno zdjęcie to około 200–300 KB. GitHub Pages dobrze znosi repozytorium do około 1 GB, czyli kilka tysięcy zdjęć. Przy większej liczbie zdjęcia trzeba będzie przenieść do osobnego magazynu (np. Cloudflare R2).
+
+## Jak działa mapa
+
+- Z daleka widać województwa z licznikami odkrytych miejsc.
+- Po wybraniu województwa mapa przybliża się do niego, a reszta kraju jest przygaszona. Przesuwać i oddalać można tylko w obrębie tego widoku. Kliknięcie sąsiedniego województwa, przy dowolnym przybliżeniu, przenosi na nie.
+- Podświetlana granica pochodzi z `data/wojewodztwa-kontur.geojson`: uproszczonej i zaokrąglonej wersji granic.
 
 ## Z czego to jest zrobione
 

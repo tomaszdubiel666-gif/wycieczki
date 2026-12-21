@@ -53,6 +53,19 @@
 
 <div id="tip" class="tip glass" role="tooltip" hidden></div>
 
+<div id="lb" class="lb" hidden role="dialog" aria-modal="true" aria-label="Zdjęcia">
+  <div class="lb-top">
+    <div class="lb-meta"><span class="lb-title"></span><span class="lb-count"></span></div>
+    <button class="lb-x" aria-label="Zamknij zdjęcia">×</button>
+  </div>
+  <div class="lb-stage">
+    <button class="lb-nav prev" aria-label="Poprzednie zdjęcie"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg></button>
+    <figure class="lb-fig"><img class="lb-img" alt="" draggable="false"><figcaption class="lb-cap"></figcaption></figure>
+    <button class="lb-nav next" aria-label="Następne zdjęcie"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>
+  </div>
+  <div class="lb-strip scroll"></div>
+</div>
+
 <noscript><p class="noscript">Ta strona potrzebuje JavaScriptu, żeby pokazać mapę.</p></noscript>
 
 <script src="vendor/maplibre-gl.js"></script>
