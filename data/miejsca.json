@@ -1120,6 +1120,116 @@
    "ocena": null,
    "notatka": "",
    "mapy": "https://www.google.com/maps/search/?api=1&query=Rezerwat+Piekie%C5%82ko+Szkuckie"
+  },
+  {
+   "id": "kamieniolomy-kopernia",
+   "nazwa": "Kamieniołomy w Koperni",
+   "miejscowosc": "Kopernia / Pińczów",
+   "wsp": [
+    50.53794,
+    20.51467
+   ],
+   "typ": "kopalnia",
+   "dodatkowe": [
+    "skaly"
+   ],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Trzy stare łomy kamienia pińczowskiego, z którego rzeźbiono polski renesans. Ściany z wapienia pełnego skamieniałości.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Kamienio%C5%82omy+Kopernia+Pi%C5%84cz%C3%B3w"
+  },
+  {
+   "id": "kaplica-sw-anny-pinczow",
+   "nazwa": "Kaplica św. Anny",
+   "miejscowosc": "Pińczów",
+   "wsp": [
+    50.521883,
+    20.531183
+   ],
+   "typ": "kosciol",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Kaplica Santi Gucciego z 1600 na wzgórzu nad miastem, pierwsza w Polsce wolnostojąca kaplica kopułowa. Z góry widok na dolinę Nidy.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Kaplica+%C5%9Bw.+Anny+Pi%C5%84cz%C3%B3w"
+  },
+  {
+   "id": "synagoga-pinczow",
+   "nazwa": "Synagoga w Pińczowie",
+   "miejscowosc": "Pińczów",
+   "wsp": [
+    50.51883,
+    20.52738
+   ],
+   "typ": "synagoga",
+   "dodatkowe": [
+    "muzeum"
+   ],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Renesansowa synagoga z przełomu XVI i XVII wieku, dziś oddział muzeum regionalnego z polichromią i judaikami. Zwiedzanie po telefonie: 41 357 24 72.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Synagoga+Pi%C5%84cz%C3%B3w+Klasztorna+8"
+  },
+  {
+   "id": "kadzielnia",
+   "nazwa": "Kadzielnia i pomnik z PRL",
+   "miejscowosc": "Kielce",
+   "wsp": [
+    50.860083,
+    20.61645
+   ],
+   "typ": "skaly",
+   "dodatkowe": [
+    "jaskinia"
+   ],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Dawny kamieniołom w środku Kielc: dewońskie wapienie, Skałka Geologów, trasa podziemna i amfiteatr. Na wzgórzu stoi monumentalny pomnik z lat 1976–79 (dawny Pomnik Walk o Wyzwolenie), dziś bez napisów i emblematów.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Kadzielnia+Kielce"
+  },
+  {
+   "id": "muzeum-hutnictwa-nowa-slupia",
+   "nazwa": "Muzeum Starożytnego Hutnictwa",
+   "miejscowosc": "Nowa Słupia",
+   "wsp": [
+    50.8603694,
+    21.0804352
+   ],
+   "typ": "muzeum",
+   "dodatkowe": [
+    "piec"
+   ],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Muzeum na miejscu starożytnego piecowiska: dymarki, żużel sprzed 2000 lat i film o tym, jak w Górach Świętokrzyskich wytapiano żelazo na skalę całej Europy barbarzyńskiej.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=Muzeum+Staro%C5%BCytnego+Hutnictwa+Nowa+S%C5%82upia"
+  },
+  {
+   "id": "grzbiet-lysogorow",
+   "nazwa": "Grzbiet Łysogórów: Święta Katarzyna – Święty Krzyż",
+   "miejscowosc": "Święta Katarzyna",
+   "wsp": [
+    50.90611,
+    20.88056
+   ],
+   "typ": "szczyt",
+   "dodatkowe": [],
+   "status": "do-odkrycia",
+   "odkryte": null,
+   "opis": "Cały trawers Łysogórów czerwonym szlakiem, ok. 18 km, z Łysicą i Łyśćcem w jeden dzień. Punkt na mapie to start w Świętej Katarzynie.",
+   "ocena": null,
+   "notatka": "",
+   "mapy": "https://www.google.com/maps/search/?api=1&query=%C5%9Awi%C4%99ta+Katarzyna+%C5%81ysica+szlak+czerwony"
   }
  ]
 }
