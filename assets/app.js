@@ -209,7 +209,7 @@
         woj: { type: 'geojson', data: S.woj, promoteId: 'slug' },
         wojLabels: { type: 'geojson', data: S.labels },
         mask: { type: 'geojson', data: EMPTY },
-        pts: { type: 'geojson', data: EMPTY, cluster: true, clusterRadius: 32, clusterMaxZoom: 13, clusterMinPoints: 2,
+        pts: { type: 'geojson', data: EMPTY, cluster: true, clusterRadius: 32, clusterMaxZoom: 16, clusterMinPoints: 2,
           clusterProperties: { found: ['+', ['case', ODK, 1, 0]] } },
         'pts-dots': { type: 'geojson', data: EMPTY },
         walk: { type: 'geojson', data: EMPTY, tolerance: 0, buffer: 64 }
@@ -338,10 +338,7 @@
           paint: { 'text-color': '#F1F3F2' } },
         // hovered or selected place, always on top with its name
         { id: 'pin-hot', type: 'symbol', source: 'pts-dots', minzoom: TIER_MID, filter: ['in', ['get', 'id'], ['literal', []]],
-          layout: { 'icon-image': ['get', 'icon'], 'icon-size': 1.22, 'icon-allow-overlap': true, 'icon-ignore-placement': true,
-            'text-field': ['get', 'nazwa'], 'text-font': ['Noto Sans Bold'], 'text-size': 13.5, 'text-anchor': 'left', 'text-justify': 'left', 'text-max-width': 10, 'text-offset': [1.55, 0],
-            'text-allow-overlap': true, 'text-ignore-placement': true },
-          paint: { 'text-color': '#FFFFFF', 'text-halo-color': '#0B1418', 'text-halo-width': 1.8 } }
+          layout: { 'icon-image': ['get', 'icon'], 'icon-size': 1.22, 'icon-allow-overlap': true, 'icon-ignore-placement': true } }
       ]
     };
   }
@@ -387,7 +384,7 @@
       style: buildStyle(),
       bounds: POLAND,
       fitBoundsOptions: { padding: padding(false) },
-      minZoom: 4.3, maxZoom: 16, maxBounds: WORLD,
+      minZoom: 4.3, maxZoom: 17.5, maxBounds: WORLD,
       attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false
     });
     map.touchZoomRotate.disableRotation();
@@ -456,7 +453,7 @@
       var b = lineBounds(leaves.map(function (l) { return l.geometry.coordinates; }));
       var pad = padding(S.route.name === 'place');
       ['top', 'bottom', 'left', 'right'].forEach(function (k) { pad[k] += 50; });
-      map.fitBounds(b, { padding: pad, maxZoom: 15, duration: dur(900) });
+      map.fitBounds(b, { padding: pad, maxZoom: 17, duration: dur(900) });
     });
   }
 
@@ -517,7 +514,25 @@
     if (S.hotId && ids.indexOf(S.hotId) < 0) ids.push(S.hotId);
     map.setFilter('pin-hot', ['in', ['get', 'id'], ['literal', ids]]);
     map.setFilter('pins', pinFilter(ids));
-    map.setFilter('pin-labels', pinFilter(ids));
+    // the name stays exactly where it was; it only lights up (and the selected one wins any collision)
+    map.setPaintProperty('pin-labels', 'text-color', ['case', ['in', ['get', 'id'], ['literal', ids]], '#FFFFFF', ODK, '#E9EEEC', '#B9C2BF']);
+    map.setPaintProperty('pin-labels', 'text-halo-width', ['case', ['in', ['get', 'id'], ['literal', ids]], 2.4, 1.6]);
+    var sel = S.route.name === 'place' ? S.route.id : '';
+    if (sel !== S.sortSel) {
+      S.sortSel = sel;
+      map.setLayoutProperty('pin-labels', 'symbol-sort-key', ['case', ['==', ['get', 'id'], sel], -1, ['get', 'sort']]);
+    }
+  }
+  /* zoom at which a place stands apart from its nearest neighbour (no group, room for names) */
+  function zoomFor(p) {
+    var near = Infinity;
+    allItems().forEach(function (q) {
+      if (q === p || !visible(q)) return;
+      var dx = (q._lngLat[0] - p._lngLat[0]) * Math.cos(p._lngLat[1] * Math.PI / 180), dy = q._lngLat[1] - p._lngLat[1];
+      near = Math.min(near, Math.sqrt(dx * dx + dy * dy) * 111320);
+    });
+    var mPerPx = 156543 * Math.cos(p._lngLat[1] * Math.PI / 180);
+    return Math.max(11.2, Math.min(16.8, Math.log(56 * mPerPx / near) / Math.LN2));
   }
   function setHot(id) {
     if (S.hotId === id) return;
@@ -539,7 +554,7 @@
   function showTip(p, pt) {
     if (PHONE.matches || !p) return;
     var r = map.getContainer().getBoundingClientRect();
-    tip.innerHTML = '<strong>' + esc(p.nazwa) + '</strong>' + esc(p.opis);
+    tip.innerHTML = '<strong>' + esc(p.nazwa) + '</strong><span class="tip-where">' + esc(p._route ? p.start_nazwa : p.miejscowosc) + '</span>' + esc(p.opis);
     tip.hidden = false;
     placeTip(r.left + pt.x, r.top + pt.y);
   }
@@ -604,7 +619,7 @@
       if (line) {
         map.fitBounds(lineBounds(line), { padding: padding(true), maxZoom: place._route ? 13 : 14.5, duration: instant ? 0 : 1900, essential: true });
       } else {
-        var opts = { center: place._lngLat, zoom: Math.max(map.getZoom(), 11.2), padding: padding(true) };
+        var opts = { center: place._lngLat, zoom: Math.max(map.getZoom(), zoomFor(place)), padding: padding(true) };
         if (instant) map.jumpTo(opts);
         else map.flyTo(Object.assign(opts, { duration: 1900, curve: 1.5, essential: true }));
       }

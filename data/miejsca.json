@@ -108,7 +108,7 @@
   },
   {
    "id": "kuzniaki",
-   "nazwa": "Kuźniaki",
+   "nazwa": "Piec hutniczy",
    "miejscowosc": "Kuźniaki",
    "wsp": [
     50.97648,
@@ -145,7 +145,7 @@
   },
   {
    "id": "zamek-checiny",
-   "nazwa": "Zamek w Chęcinach",
+   "nazwa": "Zamek Królewski",
    "miejscowosc": "Chęciny",
    "wsp": [
     50.7967,
@@ -270,7 +270,7 @@
   },
   {
    "id": "ossolin",
-   "nazwa": "Ossolin",
+   "nazwa": "Most donikąd",
    "miejscowosc": "Ossolin",
    "wsp": [
     50.67389,
@@ -287,7 +287,7 @@
   },
   {
    "id": "sandomierz-starowka",
-   "nazwa": "Sandomierz: starówka i zamek",
+   "nazwa": "Starówka i zamek",
    "miejscowosc": "Sandomierz",
    "wsp": [
     50.67979,
@@ -306,7 +306,7 @@
   },
   {
    "id": "wislica",
-   "nazwa": "Wiślica: Płyta Orantów",
+   "nazwa": "Płyta Orantów",
    "miejscowosc": "Wiślica",
    "wsp": [
     50.3485,
@@ -323,7 +323,7 @@
   },
   {
    "id": "stradow",
-   "nazwa": "Grodzisko w Stradowie",
+   "nazwa": "Grodzisko",
    "miejscowosc": "Stradów",
    "wsp": [
     50.3772,
@@ -590,7 +590,7 @@
   },
   {
    "id": "zamek-cmielow",
-   "nazwa": "Zamek w Ćmielowie",
+   "nazwa": "Zamek",
    "miejscowosc": "Ćmielów",
    "wsp": [
     50.892074,
@@ -626,8 +626,8 @@
   },
   {
    "id": "palac-czestocice",
-   "nazwa": "Pałac Wielopolskich w Częstocicach",
-   "miejscowosc": "Ostrowiec Świętokrzyski",
+   "nazwa": "Pałac Wielopolskich",
+   "miejscowosc": "Częstocice, Ostrowiec Świętokrzyski",
    "wsp": [
     50.925567,
     21.361617
@@ -643,7 +643,7 @@
   },
   {
    "id": "podgrodzie",
-   "nazwa": "Ruiny zamku w Podgrodziu",
+   "nazwa": "Ruiny zamku",
    "miejscowosc": "Podgrodzie",
    "wsp": [
     50.90332,
@@ -679,7 +679,7 @@
   },
   {
    "id": "kolegiata-opatow",
-   "nazwa": "Kolegiata w Opatowie i Lament Opatowski",
+   "nazwa": "Kolegiata i Lament Opatowski",
    "miejscowosc": "Opatów",
    "wsp": [
     50.8026,
@@ -696,7 +696,7 @@
   },
   {
    "id": "tudorow",
-   "nazwa": "Wieża w Tudorowie",
+   "nazwa": "Wieża rycerska",
    "miejscowosc": "Tudorów",
    "wsp": [
     50.769186,
@@ -713,7 +713,7 @@
   },
   {
    "id": "wlostow",
-   "nazwa": "Ruina pałacu Karskich we Włostowie",
+   "nazwa": "Ruina pałacu Karskich",
    "miejscowosc": "Włostów",
    "wsp": [
     50.746972,
@@ -730,7 +730,7 @@
   },
   {
    "id": "cmentarz-wszechswiete",
-   "nazwa": "Cmentarz we Wszechświętych",
+   "nazwa": "Cmentarz przykościelny",
    "miejscowosc": "Wszechświęte",
    "wsp": [
     50.865517,
@@ -747,7 +747,7 @@
   },
   {
    "id": "wiatrak-szwarszowice",
-   "nazwa": "Wiatrak w Szwarszowicach",
+   "nazwa": "Murowany wiatrak",
    "miejscowosc": "Szwarszowice",
    "wsp": [
     50.896416,
@@ -801,7 +801,7 @@
   },
   {
    "id": "miedzygorz",
-   "nazwa": "Ruiny zamku w Międzygórzu",
+   "nazwa": "Ruiny zamku",
    "miejscowosc": "Międzygórz",
    "wsp": [
     50.74109,
@@ -818,7 +818,7 @@
   },
   {
    "id": "szydlow",
-   "nazwa": "Szydłów",
+   "nazwa": "Mury i ruiny zamku",
    "miejscowosc": "Szydłów",
    "wsp": [
     50.590883,
@@ -837,7 +837,7 @@
   },
   {
    "id": "ruina-rytwiany",
-   "nazwa": "Ruina zamku w Rytwianach",
+   "nazwa": "Ruina zamku",
    "miejscowosc": "Rytwiany",
    "wsp": [
     50.52926,
@@ -873,7 +873,7 @@
   },
   {
    "id": "kosciol-chotel-czerwony",
-   "nazwa": "Kościół w Chotlu Czerwonym",
+   "nazwa": "Gotycki kościół",
    "miejscowosc": "Chotel Czerwony",
    "wsp": [
     50.37806,
@@ -890,7 +890,7 @@
   },
   {
    "id": "kosciol-szaniec",
-   "nazwa": "Kościół w Szańcu",
+   "nazwa": "Kościół z zegarem słonecznym",
    "miejscowosc": "Szaniec",
    "wsp": [
     50.517617,
@@ -907,7 +907,7 @@
   },
   {
    "id": "kolegiata-skalbmierz",
-   "nazwa": "Kolegiata w Skalbmierzu",
+   "nazwa": "Kolegiata",
    "miejscowosc": "Skalbmierz",
    "wsp": [
     50.31689,
@@ -941,7 +941,7 @@
   },
   {
    "id": "palac-tarlow",
-   "nazwa": "Ruiny pałacu w Podzamczu Piekoszowskim",
+   "nazwa": "Ruiny pałacu Tarłów",
    "miejscowosc": "Podzamcze Piekoszowskie",
    "wsp": [
     50.8925,
@@ -977,7 +977,7 @@
   },
   {
    "id": "diabelski-kamien-radomice",
-   "nazwa": "Diabelski Kamień w Radomicach",
+   "nazwa": "Diabelski Kamień",
    "miejscowosc": "Radomice",
    "wsp": [
     50.751267,
@@ -1030,7 +1030,7 @@
   },
   {
    "id": "diabelski-kamien-klonowka",
-   "nazwa": "Diabelski Kamień na Klonówce",
+   "nazwa": "Diabelski Kamień",
    "miejscowosc": "Klonówka",
    "wsp": [
     50.9048,
@@ -1140,7 +1140,7 @@
   },
   {
    "id": "synagoga-pinczow",
-   "nazwa": "Synagoga w Pińczowie",
+   "nazwa": "Synagoga",
    "miejscowosc": "Pińczów",
    "wsp": [
     50.51883,
