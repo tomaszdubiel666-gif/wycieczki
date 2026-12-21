@@ -112,6 +112,8 @@ class Local:
         return {'elements': els}
 
 
+HW = {}
+LOOPS = True
 KEEP = {'highway', 'access', 'foot', 'motor_vehicle', 'motorcar', 'service', 'name', 'tracktype'}
 LOCAL = None
 
@@ -190,6 +192,8 @@ def build(d):
                 trail.setdefault(m['ref'], set()).add((col, r['tags'].get('name', '')))
     G = nx.Graph()
     car = set()
+    HW.clear()
+    HW.update({w['id']: w['tags']['highway'] for w in ways})
     for w in ways:
         tg = w['tags']
         hw = tg['highway']
@@ -219,13 +223,14 @@ _IDX = {}
 def nearest(G, nodes, pt, pool=None):
     import numpy as np
     key = (id(G), id(pool))
-    if key not in _IDX:
+    hit = _IDX.get(key)
+    if hit is None or hit[0] is not G or hit[1] is not pool:   # ids of freed objects get reused
         ids = list(pool if pool is not None else G.nodes)
         arr = np.array([nodes[n] for n in ids])
         if len(_IDX) > 4:
             _IDX.clear()
-        _IDX[key] = (ids, arr)
-    ids, arr = _IDX[key]
+        _IDX[key] = hit = (G, pool, ids, arr)
+    _, _, ids, arr = hit
     k = math.cos(math.radians(pt[0]))
     d2 = (arr[:, 0] - pt[0]) ** 2 + ((arr[:, 1] - pt[1]) * k) ** 2
     i = int(d2.argmin())
@@ -308,22 +313,65 @@ def describe(G, path, nodes, trail):
     return coords, m, szlaki
 
 
+def chaikin(pts, n):
+    """rounds the corners of the drawn line; distances and times use the raw line"""
+    for _ in range(n):
+        out = [pts[0]]
+        for a, b in zip(pts, pts[1:]):
+            out += [(0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]), (0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1])]
+        out.append(pts[-1])
+        pts = out
+    return pts
+
+
+ROAD = {'trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'road',
+        'tertiary_link', 'secondary_link', 'primary_link'}
+
+
+def loop_back(G, ways_hw, path, start, trail):
+    """A different way back from the place to the car, on paths rather than roads, if a sensible one exists."""
+    used = set(frozenset(e) for e in zip(path, path[1:]))
+    there = sum(G[a][b]['d'] for a, b in zip(path, path[1:]))
+
+    def w(a, b, data):
+        k = 6 if frozenset((a, b)) in used else 1
+        if ways_hw.get(data['way']) in ROAD:
+            k *= 2.5
+        if data['way'] not in trail:
+            k *= 3          # a real loop follows waymarked routes
+        return data['w'] * k
+    try:
+        back = nx.shortest_path(G, path[-1], start, weight=w)
+    except nx.NetworkXNoPath:
+        return None
+    segs = list(zip(back, back[1:]))
+    total = sum(G[a][b]['d'] for a, b in segs)
+    shared = sum(G[a][b]['d'] for a, b in segs if frozenset((a, b)) in used)
+    road = sum(G[a][b]['d'] for a, b in segs if ways_hw.get(G[a][b]['way']) in ROAD and frozenset((a, b)) not in used)
+    marked = sum(G[a][b]['d'] for a, b in segs if G[a][b]['way'] in trail and frozenset((a, b)) not in used)
+    if total > 1.8 * there or shared > 0.35 * total or road > 0.3 * total or total - shared < 300 \
+            or marked < 0.7 * (total - shared):
+        return None
+    return back
+
+
 def finish(coords, m, extra_pts=()):
     pts = resample(coords)
     z = elevations(pts)
     up, down = climb(z)
     line = LineString([(c[1], c[0]) for c in coords]).simplify(0.00003)
+    pts2 = chaikin(list(line.coords), 2)
     return {
         'km': round(m / 1000, 1),
         'min': int(5 * round(minutes(m, up, down) / 5)) or 5,
         'gora': int(round(up / 10) * 10),
         'dol': int(round(down / 10) * 10),
         'wys': [int(round(min(z))), int(round(max(z)))],
-        'linia': [[round(x, 5), round(y, 5)] for x, y in line.coords],
+        'linia': [[round(x, 5), round(y, 5)] for x, y in pts2],
     }
 
 
-def approach(p):
+def approach(p, override=None):
     lat, lng = p['wsp']
     d = LOCAL.area(*around_box(lat, lng, PROMIEN)) if LOCAL else overpass('p-' + p['id'], query_around(lat, lng, PROMIEN))
     G, nodes, car, trail, parkings, places = build(d)
@@ -345,18 +393,51 @@ def approach(p):
     if walk / 1000 / 4 * 60 < PROG_MIN * 0.6:      # far below threshold even with climbing: skip DEM
         return None, 'dojście %d m' % walk
     path = list(reversed(paths[start]))
-    coords, m, szlaki = describe(G, path, nodes, trail)
-    if off > 15:
-        coords = coords + [(lat, lng)]
-        m += off
-    info = finish(coords, m)
-    if info['min'] <= PROG_MIN:
-        return None, 'dojście %d min' % info['min']
+    back = loop_back(G, HW, path, start, trail) if LOOPS and not override else None
+    if back:
+        path = path + back[1:]
+    if override:  # hand-checked walk: through the given points, back by a different way
+        def wt(a, b, data):
+            return data['w'] * (0.5 if data['way'] in trail else 1)
+        path, cur = [start], start
+        for pt in override['przez']:
+            nb, _ = nearest(G, nodes, tuple(pt))
+            seg = nx.shortest_path(G, cur, nb, weight=wt)
+            path += seg[1:]
+            cur = nb
+        back = None
+        if override.get('petla'):
+            used = set(frozenset(e) for e in zip(path, path[1:]))
+            back = nx.shortest_path(G, cur, start, weight=lambda a, b, d: d['w'] * (6 if frozenset((a, b)) in used else 1))
+            path += back[1:]
+    out_path = list(reversed(paths[start])) if not override else None
+    if out_path is not None:     # the one-way walk decides whether the place needs an approach at all
+        oc, om, osz = describe(G, out_path, nodes, trail)
+        if off > 15:
+            oc, om = oc + [(lat, lng)], om + off
+        one = finish(oc, om)
+        if one['min'] <= PROG_MIN:
+            return None, 'dojście %d min' % one['min']
+        one['szlak'] = osz
+    if back:
+        coords, m, szlaki = describe(G, path, nodes, trail)
+        info = finish(coords, m)
+        info['szlak'] = szlaki
+        info['petla'] = True
+        if out_path is not None:
+            info['tam'] = {'km': one['km'], 'min': one['min']}
+    elif out_path is not None:
+        info = one
+    else:
+        coords, m, szlaki = describe(G, path, nodes, trail)
+        info = finish(coords, m)
+        info['szlak'] = szlaki
+    if override and override.get('opis'):
+        info['opis'] = override['opis']
     s = nodes[start]
     wies = settlement(places, s)
     info.update({'start': [round(s[0], 5), round(s[1], 5)],
-                 'start_nazwa': ', '.join(x for x in [label or 'Koniec drogi', wies] if x),
-                 'szlak': szlaki})
+                 'start_nazwa': ', '.join(x for x in [label or 'Koniec drogi', wies] if x)})
     return info, None
 
 
@@ -396,7 +477,8 @@ def route(defn, miejsca):
 
 def main(only):
     miejsca = json.load(open(os.path.join(ROOT, 'data', 'miejsca.json')))['miejsca']
-    defs = json.load(open(os.path.join(ROOT, 'data', 'trasy-definicje.json')))['trasy']
+    alld = json.load(open(os.path.join(ROOT, 'data', 'trasy-definicje.json')))
+    defs, overrides = alld['trasy'], alld.get('dojscia', {})
     out_path = os.path.join(ROOT, 'data', 'trasy.json')
     out = json.load(open(out_path)) if os.path.exists(out_path) else {'dojscia': {}, 'trasy': []}
     ids = {p['id'] for p in miejsca}
@@ -404,7 +486,7 @@ def main(only):
     for p in miejsca:
         if only and p['id'] not in only:
             continue
-        info, why = approach(p)
+        info, why = approach(p, overrides.get(p['id']))
         if info:
             out['dojscia'][p['id']] = info
             print('%-28s %4.1f km %3d min ↑%d  %s %s' % (p['id'], info['km'], info['min'], info['gora'], info['start_nazwa'], info['szlak']))

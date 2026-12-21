@@ -2,7 +2,7 @@
  "trasy": [
   {
    "id": "grzbiet-lysogorow",
-   "nazwa": "Grzbiet Łysogórów: Święta Katarzyna – Święty Krzyż",
+   "nazwa": "Święta Katarzyna – Święty Krzyż",
    "typ": "gorska",
    "szlak": "czerwony",
    "start_auto": true,
@@ -34,5 +34,21 @@
    "mapy": "https://www.google.com/maps/search/?api=1&query=%C5%9Awi%C4%99ta+Katarzyna+%C5%81ysica+szlak+czerwony",
    "meta_nazwa": "Święty Krzyż"
   }
- ]
+ ],
+ "dojscia": {
+  "zelejowa": {
+   "opis": "Wejście łagodnie od zachodu, granią ścieżką geoturystyczną do Łąk, powrót dołem.",
+   "przez": [
+    [
+     50.82021,
+     20.44988
+    ],
+    [
+     50.81611,
+     20.47208
+    ]
+   ],
+   "petla": true
+  }
+ }
 }

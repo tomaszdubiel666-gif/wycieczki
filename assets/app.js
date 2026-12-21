@@ -17,7 +17,7 @@
   var TOKEN_KEY = 'wk-klucz-edycji';
   var ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
   var ODK = ['==', ['get', 'status'], 'odkryte'];
-  var PIN_LAYERS = ['pin-hot', 'cluster', 'pins', 'pin-labels', 'dots', 'routes-gorska', 'routes-spacerowa', 'walk-route'];
+  var PIN_LAYERS = ['pin-hot', 'cluster', 'pins', 'pin-labels', 'dots', 'walk-route'];
 
   var S = {
     places: [], byId: {}, types: {}, groups: [], groupById: {}, kat: null,
@@ -183,10 +183,6 @@
     var fc = placesFC();
     map.getSource('pts').setData(fc);
     map.getSource('pts-dots').setData(fc);
-    map.getSource('routes').setData({ type: 'FeatureCollection', features: S.routes.filter(visible).map(function (r) {
-      return { type: 'Feature', geometry: { type: 'LineString', coordinates: r.linia },
-        properties: { id: r.id, typ: r.typ, status: r.status } };
-    }) });
   }
   /* the selected place's walking approach, or the selected route, drawn with its car start */
   function refreshWalk() {
@@ -216,8 +212,7 @@
         pts: { type: 'geojson', data: EMPTY, cluster: true, clusterRadius: 32, clusterMaxZoom: 13, clusterMinPoints: 2,
           clusterProperties: { found: ['+', ['case', ODK, 1, 0]] } },
         'pts-dots': { type: 'geojson', data: EMPTY },
-        routes: { type: 'geojson', data: EMPTY },
-        walk: { type: 'geojson', data: EMPTY }
+        walk: { type: 'geojson', data: EMPTY, tolerance: 0, buffer: 64 }
       },
       layers: [
         { id: 'bg', type: 'background', paint: { 'background-color': '#111A1D' } },
@@ -303,15 +298,6 @@
             'text-anchor': ['match', ['get', 'stan'], 'puste', 'center', 'top'] },
           paint: { 'text-color': ['match', ['get', 'stan'], 'puste', '#6E7B80', '#DCE2E0'], 'text-halo-color': '#111A1D', 'text-halo-width': 1.2,
             'text-opacity': ['interpolate', ['linear'], ['zoom'], 7, 1, 7.6, 0] } },
-        // routes: solid line for mountain routes, dashed for walks
-        { id: 'routes-gorska', type: 'line', source: 'routes', minzoom: 6.8, filter: ['==', ['get', 'typ'], 'trasa-gorska'],
-          layout: { 'line-join': 'round', 'line-cap': 'round' },
-          paint: { 'line-color': ['case', ODK, LIME, '#C3CCC9'], 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 1.6, 12, 3.2],
-            'line-opacity': ['interpolate', ['linear'], ['zoom'], 6.8, 0, 7.6, 0.75] } },
-        { id: 'routes-spacerowa', type: 'line', source: 'routes', minzoom: 6.8, filter: ['==', ['get', 'typ'], 'trasa-spacerowa'],
-          layout: { 'line-join': 'round' },
-          paint: { 'line-color': ['case', ODK, LIME, '#C3CCC9'], 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 1.6, 12, 3.2],
-            'line-dasharray': [1.6, 1.4], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 6.8, 0, 7.6, 0.75] } },
         // selected: walking approach (dashed) or the whole route (bright), with the car start
         { id: 'walk-casing', type: 'line', source: 'walk', filter: ['==', ['geometry-type'], 'LineString'],
           layout: { 'line-join': 'round', 'line-cap': 'round' },
@@ -789,8 +775,10 @@
     }
     var w = walkOf(p);
     if (!w) return '';
-    return '<div class="walk"><div class="walk-h">Dojście pieszo</div>' + statsHTML(w, false) +
-      '<div class="walk-from"><span class="p">P</span>Start: ' + esc(w.start_nazwa) + '</div>' + trailHTML(w.szlak) + '</div>';
+    return '<div class="walk"><div class="walk-h">' + (w.petla ? 'Pętla piesza · tam i z powrotem inną drogą' : 'Dojście pieszo · w jedną stronę') + '</div>' + statsHTML(w, false) +
+      '<div class="walk-from"><span class="p">P</span>Start' + (w.petla ? ' i meta' : '') + ': ' + esc(w.start_nazwa) + '</div>' +
+      (w.tam ? '<div class="walk-from">Do samego miejsca ' + fmtKm(w.tam.km) + ' km, ' + fmtMin(w.tam.min) + '</div>' : '') +
+      (w.opis ? '<div class="walk-from">' + esc(w.opis) + '</div>' : '') + trailHTML(w.szlak) + '</div>';
   }
 
   function cardHTML(p, inline) {

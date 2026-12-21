@@ -64,7 +64,9 @@ Strona i repozytorium są publiczne, więc zdjęcia też. Jedno zdjęcie to oko�
 
 Jeśli do miejsca idzie się od samochodu dłużej niż 15 minut w jedną stronę, po jego wybraniu mapa pokazuje znak P (parking albo koniec publicznej drogi) i przerywaną ścieżkę. W karcie jest blok „Dojście pieszo”: kilometry, czas, podejście i kolor szlaku, a przycisk „Dojazd na start” prowadzi nawigację do P.
 
-Trasy (górskie i spacerowe) to osobne obiekty z własną kartą, linią na mapie i listą miejsc po drodze. Opisuje je `data/trasy-definicje.json`: punkty, przez które trasa ma przejść, i preferowany kolor szlaku.
+Jeśli da się wrócić inną drogą po wyznaczonych szlakach lub ścieżkach (PTTK, przyrodnicze, „Czas w Las”), dojście staje się pętlą. Pętle sprawdzone ręcznie, jak Zelejowa (wejście od zachodu, granią do Łąk, powrót dołem), są opisane w `data/trasy-definicje.json` w sekcji `dojscia` jako punkty, przez które trzeba przejść. Linie na mapie mają zaokrąglone narożniki.
+
+Trasy (górskie i spacerowe) to osobne obiekty z własną kartą i listą miejsc po drodze. Na mapie widać tylko ikonę startu, a linia trasy pojawia się po kliknięciu. Opisuje je `data/trasy-definicje.json`: punkty, przez które trasa ma przejść, i preferowany kolor szlaku.
 
 Wszystko liczy skrypt `narzedzia/trasy.py` z danych OpenStreetMap (paczka województwa z [Geofabrik](https://download.geofabrik.de/europe/poland.html)) i wysokości terenu EU-DEM ([opentopodata.org](https://www.opentopodata.org)). Czas: 4 km/h po płaskim, +10 min na każde 100 m podejścia, +3 min na 100 m zejścia. Wynik ląduje w `data/trasy.json`.
 
