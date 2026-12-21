@@ -3,6 +3,11 @@
   {
    "id": "przyroda",
    "nazwa": "Przyroda",
+   "ikona": "jaskinia"
+  },
+  {
+   "id": "gory",
+   "nazwa": "Góry i szczyty",
    "ikona": "szczyt"
   },
   {
@@ -49,7 +54,7 @@
  "typy": {
   "szczyt": {
    "nazwa": "Szczyt",
-   "grupa": "przyroda",
+   "grupa": "gory",
    "d": "M1.5 13.5L6 4.5l2.2 3.6L10.5 5l4 8.5Z"
   },
   "jaskinia": {
