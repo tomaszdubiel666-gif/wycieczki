@@ -12,7 +12,7 @@ ich przebieg po wskazanym szlaku.
 Wynik: data/trasy.json. Pobrane dane OSM lądują w pamięci podręcznej
 (narzedzia/.osm-cache), więc ponowne uruchomienie jest szybkie.
 
-    python3 narzedzia/trasy.py region.osm.pbf           # wszystko z paczki Geofabrik
+    python3 narzedzia/trasy.py swietokrzyskie-latest.osm.pbf   # miejsca z tego województwa (nazwa pliku = województwo)
     python3 narzedzia/trasy.py region.osm.pbf lysica    # tylko wskazane miejsca / trasy
     (bez pliku .pbf skrypt pyta serwer Overpass)
 """
@@ -475,13 +475,30 @@ def route(defn, miejsca):
     return info
 
 
-def main(only):
+def region_of(pbf):
+    """Voivodeship slug from the Geofabrik file name, e.g. swietokrzyskie-latest.osm.pbf -> swietokrzyskie."""
+    from shapely.geometry import shape
+    base = os.path.basename(pbf).lower()
+    for f in json.load(open(os.path.join(ROOT, 'data', 'wojewodztwa.geojson')))['features']:
+        slug = f['properties']['slug']
+        if base.startswith(slug + '-') or base.startswith(slug + '.'):
+            return slug, shape(f['geometry'])
+    raise SystemExit('Nie rozpoznaję województwa z nazwy pliku %s (oczekuję np. swietokrzyskie-latest.osm.pbf)' % base)
+
+
+def main(only, region=None):
+    from shapely.geometry import Point
     miejsca = json.load(open(os.path.join(ROOT, 'data', 'miejsca.json')))['miejsca']
+    if region:  # only places (and routes) inside the voivodeship the extract covers; others keep their data
+        slug, poly = region
+        miejsca_all = miejsca
+        miejsca = [p for p in miejsca if poly.contains(Point(p['wsp'][1], p['wsp'][0]))]
+        print('Województwo %s: %d miejsc' % (slug, len(miejsca)))
     alld = json.load(open(os.path.join(ROOT, 'data', 'trasy-definicje.json')))
     defs, overrides = alld['trasy'], alld.get('dojscia', {})
     out_path = os.path.join(ROOT, 'data', 'trasy.json')
     out = json.load(open(out_path)) if os.path.exists(out_path) else {'dojscia': {}, 'trasy': []}
-    ids = {p['id'] for p in miejsca}
+    ids = {p['id'] for p in (miejsca_all if region else miejsca)}
     out['dojscia'] = {k: v for k, v in out['dojscia'].items() if k in ids}
     for p in miejsca:
         if only and p['id'] not in only:
@@ -497,6 +514,8 @@ def main(only):
     for d in defs:
         if only and d['id'] not in only:
             continue
+        if region and not region[1].contains(Point(d['punkty'][0][1], d['punkty'][0][0])):
+            continue
         t = route(d, miejsca)
         trasy[d['id']] = t
         print('TRASA %-22s %4.1f km %3d min ↑%d ↓%d %s %s' % (d['id'], t['km'], t['min'], t['gora'], t['dol'], t['szlak'], t['miejsca']))
@@ -508,6 +527,8 @@ def main(only):
 if __name__ == '__main__':
     args = sys.argv[1:]
     pbf = [a for a in args if a.endswith('.pbf')]
+    region = None
     if pbf:
+        region = region_of(pbf[0])
         LOCAL = Local(pbf[0])
-    main(set(a for a in args if not a.endswith('.pbf')))
+    main(set(a for a in args if not a.endswith('.pbf')), region)
