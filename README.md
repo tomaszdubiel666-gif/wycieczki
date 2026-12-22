@@ -76,7 +76,7 @@ python3 narzedzia/trasy.py swietokrzyskie-latest.osm.pbf
 
 ## Klimat
 
-`assets/klimat.js`: mgła wojny (gęsta nad nieodkrytym, znika nad województwami z odkrytymi miejscami i przy przybliżeniu), mgiełka od dołu, winieta, iskry nad odkrytymi miejscami i dźwięki syntezowane w przeglądarce (Web Audio, bez plików): dzwon z krótkim rozbłyskiem przy otwarciu odblokowanej karty, ciężki zamknięty zatrzask przy nieodblokowanej, powiew przy przelocie i zoomie, gong przy oznaczeniu „odkryte”, cichy dron w tle. Do tego latarka (mgła rzednie wokół kursora) i HUD na dole ekranu ze współrzędnymi kursora i wysokością n.p.m. (Mapzen Terrain Tiles z AWS, pobierane na bieżąco). Dwa przyciski obok „Cała Polska” włączają i wyłączają efekty i dron; wybór zapamiętuje przeglądarka. Ruch wyłącza się przy ustawieniu „ogranicz animacje”.
+`assets/klimat.js`: mgła wojny (gęsta nad nieodkrytym, znika nad województwami z odkrytymi miejscami i przy przybliżeniu), mgiełka od dołu, winieta, iskry nad odkrytymi miejscami i dźwięki syntezowane w przeglądarce (Web Audio, bez plików): dzwon z krótkim rozbłyskiem przy otwarciu odblokowanej karty, ciężki zamknięty zatrzask przy nieodblokowanej, powiew przy przelocie i zoomie, gong przy oznaczeniu „odkryte”, cichy dron w tle. Do tego HUD w lewym górnym rogu (obok panelu) ze współrzędnymi kursora i wysokością n.p.m. (Mapzen Terrain Tiles z AWS, pobierane na bieżąco). Dwa przyciski obok „Cała Polska” włączają i wyłączają efekty i dron; wybór zapamiętuje przeglądarka. Ruch wyłącza się przy ustawieniu „ogranicz animacje”.
 
 ## Z czego to jest zrobione
 

@@ -105,16 +105,6 @@
       if (maskDirty) { drawMask(); maskDirty = false; }
       fogG.globalCompositeOperation = 'destination-out';
       fogG.drawImage(mask, 0, 0);
-      // the lantern: the fog thins out around the cursor
-      if (lamp.k > 0.01) {
-        var lx = lamp.x * RES, ly = lamp.y * RES, lr = 190 * RES;
-        var lg = fogG.createRadialGradient(lx, ly, 0, lx, ly, lr);
-        lg.addColorStop(0, 'rgba(0,0,0,' + (0.8 * lamp.k).toFixed(3) + ')');
-        lg.addColorStop(0.45, 'rgba(0,0,0,' + (0.45 * lamp.k).toFixed(3) + ')');
-        lg.addColorStop(1, 'rgba(0,0,0,0)');
-        fogG.fillStyle = lg;
-        fogG.fillRect(lx - lr, ly - lr, lr * 2, lr * 2);
-      }
       fogG.globalCompositeOperation = 'source-over';
     }
     // low mist rising from the bottom of the screen, always there, barely
@@ -174,15 +164,6 @@
     lastCenter = c;
   }
 
-  /* ---------------- lantern: follows the cursor with a little lag ---------------- */
-
-  var lamp = { x: -999, y: -999, tx: -999, ty: -999, k: 0, on: false };
-  function lampStep(dt) {
-    var f = Math.min(1, dt * 7);
-    lamp.x += (lamp.tx - lamp.x) * f; lamp.y += (lamp.ty - lamp.y) * f;
-    lamp.k += ((lamp.on ? 1 : 0) - lamp.k) * Math.min(1, dt * 4);
-  }
-
   /* ---------------- HUD: the cursor's position and height ---------------- */
 
   var hud, hudC, hudH, tiles = {}, tileCount = 0, lastLL = null;
@@ -235,7 +216,6 @@
     var dt = Math.min(0.05, (now - (last || now)) / 1000);
     if (now - last < (PHONE ? 40 : 30)) return;        // ~25–33 fps is plenty for mist
     last = now;
-    lampStep(dt || 0.03);
     drawFog(now);
     drawSparks(now, dt || 0.03);
   }
@@ -425,12 +405,8 @@
     });
     hud = document.getElementById('hud'); hudC = document.getElementById('hud-c'); hudH = document.getElementById('hud-h');
     if (!PHONE && window.matchMedia('(hover: hover)').matches) {
-      map.on('mousemove', function (e) {
-        lamp.tx = e.point.x; lamp.ty = e.point.y;
-        if (!lamp.on) { lamp.x = lamp.tx; lamp.y = lamp.ty; lamp.on = true; }
-        if (hud) showHud(e.lngLat);
-      });
-      map.getCanvas().addEventListener('mouseleave', function () { lamp.on = false; if (hud) hud.classList.remove('on'); });
+      map.on('mousemove', function (e) { if (hud) showHud(e.lngLat); });
+      map.getCanvas().addEventListener('mouseleave', function () { if (hud) hud.classList.remove('on'); });
     }
     bindButtons();
     requestAnimationFrame(frame);

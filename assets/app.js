@@ -3,7 +3,8 @@
   'use strict';
 
   var LIME = '#C8F53A';
-  var EMBER = '#E5483A';                 // locked: nothing unlocked there yet
+  var EMBER = '#E5483A';
+  var BG = '#080D0E';                 // locked: nothing unlocked there yet
   var STAN_COL = ['case', ['==', ['get', 'stan'], 'odkryte'], LIME, EMBER];
   var INK = '#14181A';
   var POLAND = [[14.07, 48.98], [24.16, 54.86]];
@@ -24,7 +25,7 @@
   var S = {
     places: [], byId: {}, types: {}, groups: [], groupById: {}, kat: null,
     woj: null, labels: null, wojList: [], wojBySlug: {},
-    filter: { groups: [], types: [], status: 'all' }, expanded: {},
+    filter: { groups: [], types: [], status: 'all', stat: { 'odkryte': true, 'do-odkrycia': true } }, expanded: {},
     tab: 'woj', route: { name: 'home' },
     sheet: 1, hoverWoj: null, selWoj: null, hotId: null, ready: false, moveToken: 0,
     edit: false, saveQ: Promise.resolve(),
@@ -255,64 +256,60 @@
         walk: { type: 'geojson', data: EMPTY, tolerance: 0, buffer: 64 }
       },
       layers: [
-        { id: 'bg', type: 'background', paint: { 'background-color': '#080D0E' } },
+        { id: 'bg', type: 'background', paint: { 'background-color': BG } },
         { id: 'woj-fill', type: 'fill', source: 'woj', paint: {
-          'fill-color': ['interpolate', ['linear'], ['zoom'],
-            7, ['case',
-              ['boolean', ['feature-state', 'hover'], false], ['match', ['get', 'stan'], 'odkryte', '#2E3D1E', 'miejsca', '#25333A', '#1C2629'],
-              ['match', ['get', 'stan'], 'odkryte', '#253219', 'miejsca', '#1A2428', '#121A1C']],
-            9.5, ['match', ['get', 'stan'], 'puste', '#101618', '#131B1D']] } },
+          'fill-color': ['interpolate', ['linear'], ['zoom'], 7.6, BG, 9.5, ['match', ['get', 'stan'], 'puste', '#101618', '#131B1D']] } },
         { id: 'water', type: 'fill', source: 'omt', 'source-layer': 'water', filter: ['!=', ['get', 'brunnel'], 'tunnel'],
-          paint: { 'fill-color': ['interpolate', ['linear'], ['zoom'], 5, '#071216', 9, '#0B2630'] } },
+          paint: { 'fill-color': ['interpolate', ['linear'], ['zoom'], 6.8, BG, 9, '#0B2630'] } },
         { id: 'park', type: 'fill', source: 'omt', 'source-layer': 'park', minzoom: 6,
           filter: ['==', ['get', 'class'], 'national_park'],
-          paint: { 'fill-color': '#2C5A3C', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.35, 9, 0.5, 13, 0.25] } },
+          paint: { 'fill-color': '#2C5A3C', 'fill-opacity': 0 } },
         { id: 'park-protected', type: 'fill', source: 'omt', 'source-layer': 'park', minzoom: 8,
           filter: ['in', ['get', 'class'], ['literal', ['nature_reserve', 'protected_area']]],
-          paint: { 'fill-color': '#284A34', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8, 0, 9, 0.28, 13, 0.18] } },
+          paint: { 'fill-color': '#284A34', 'fill-opacity': 0 } },
         { id: 'park-line', type: 'line', source: 'omt', 'source-layer': 'park', minzoom: 7,
           filter: ['==', ['get', 'class'], 'national_park'],
-          paint: { 'line-color': '#5F9572', 'line-width': 0.8, 'line-opacity': 0.6 } },
+          paint: { 'line-color': '#5F9572', 'line-width': 0.8, 'line-opacity': 0 } },
         { id: 'river', type: 'line', source: 'omt', 'source-layer': 'waterway', minzoom: 8,
           filter: ['==', ['get', 'class'], 'river'],
-          paint: { 'line-color': '#17485A', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.7, 12, 2.4] } },
+          paint: { 'line-color': '#17485A', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.7, 12, 2.4], 'line-opacity': 0 } },
         { id: 'roads', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 8.5,
           filter: ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary', 'secondary']]],
           layout: { 'line-cap': 'round', 'line-join': 'round' },
           paint: { 'line-color': '#323E43', 'line-width': ['interpolate', ['linear'], ['zoom'], 8.5, 0.5, 12, 1.8, 15, 4],
-            'line-opacity': ['interpolate', ['linear'], ['zoom'], 8.5, 0, 9.5, 1] } },
+            'line-opacity': 0 } },
         { id: 'roads-minor', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 11,
           filter: ['in', ['get', 'class'], ['literal', ['tertiary', 'minor']]],
-          paint: { 'line-color': '#2A3438', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.4, 15, 2] } },
+          paint: { 'line-color': '#2A3438', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.4, 15, 2], 'line-opacity': 0 } },
         { id: 'woj-line', type: 'line', source: 'woj', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: {
           'line-color': ['case', ['==', ['get', 'stan'], 'odkryte'], '#6F8F36', '#46545A'],
           'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.8, 9, 1.3] } },
         { id: 'park-label', type: 'symbol', source: 'omt', 'source-layer': 'park', minzoom: 8,
           filter: ['==', ['get', 'class'], 'national_park'],
           layout: { 'text-field': nameExpr(), 'text-font': ['Noto Sans Italic'], 'text-size': 12, 'text-max-width': 9 },
-          paint: { 'text-color': '#86B596', 'text-halo-color': '#0E1517', 'text-halo-width': 1.2 } },
+          paint: { 'text-opacity': 0, 'text-color': '#86B596', 'text-halo-color': '#0E1517', 'text-halo-width': 1.2 } },
         { id: 'water-label', type: 'symbol', source: 'omt', 'source-layer': 'water_name', minzoom: 9,
           filter: ['==', ['get', 'class'], 'lake'],
           layout: { 'text-field': nameExpr(), 'text-font': ['Noto Sans Italic'], 'text-size': 12 },
-          paint: { 'text-color': '#7FA9B8', 'text-halo-color': '#0E1517', 'text-halo-width': 1 } },
+          paint: { 'text-opacity': 0, 'text-color': '#7FA9B8', 'text-halo-color': '#0E1517', 'text-halo-width': 1 } },
         { id: 'village', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 11,
           filter: ['all', ['in', ['get', 'class'], ['literal', ['village', 'hamlet']]], inPoland()],
           layout: { 'text-field': nameExpr(), 'text-font': ['Noto Sans Regular'], 'text-size': 11 },
-          paint: { 'text-color': '#86918F', 'text-halo-color': '#0E1517', 'text-halo-width': 1 } },
+          paint: { 'text-opacity': 0, 'text-color': '#86918F', 'text-halo-color': '#0E1517', 'text-halo-width': 1 } },
         { id: 'town', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 8.5,
           filter: ['all', ['==', ['get', 'class'], 'town'], inPoland()],
           layout: { 'text-field': nameExpr(), 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9, 11, 13, 14] },
-          paint: { 'text-color': '#9AA5A3', 'text-halo-color': '#0E1517', 'text-halo-width': 1.2 } },
+          paint: { 'text-opacity': 0, 'text-color': '#9AA5A3', 'text-halo-color': '#0E1517', 'text-halo-width': 1.2 } },
         { id: 'city', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 7.5,
           filter: ['all', ['all', ['==', ['get', 'class'], 'city'], ['>', ['to-number', ['get', 'capital'], 99], 4]], inPoland()],
           layout: { 'text-field': ['upcase', nameExpr()], 'text-font': ['Noto Sans Regular'], 'text-letter-spacing': 0.12,
             'text-size': ['interpolate', ['linear'], ['zoom'], 7.5, 10.5, 10, 13] },
-          paint: { 'text-color': '#B2BBB9', 'text-halo-color': '#0E1517', 'text-halo-width': 1.4 } },
+          paint: { 'text-opacity': 0, 'text-color': '#B2BBB9', 'text-halo-color': '#0E1517', 'text-halo-width': 1.4 } },
         { id: 'city-major', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 5.5,
           filter: ['all', ['all', ['==', ['get', 'class'], 'city'], ['<=', ['to-number', ['get', 'capital'], 99], 4]], inPoland()],
           layout: { 'text-field': ['upcase', nameExpr()], 'text-font': ['Noto Sans Regular'], 'text-letter-spacing': 0.12,
-            'text-size': ['interpolate', ['linear'], ['zoom'], 5.5, 10, 10, 13.5] },
-          paint: { 'text-color': '#C3CBC9', 'text-halo-color': '#0E1517', 'text-halo-width': 1.4 } },
+            'text-size': ['interpolate', ['linear'], ['zoom'], 7, 11, 10, 13.5] },
+          paint: { 'text-opacity': 0, 'text-color': '#C3CBC9', 'text-halo-color': '#0E1517', 'text-halo-width': 1.4 } },
         { id: 'mask', type: 'fill', source: 'mask', paint: { 'fill-color': '#081013', 'fill-opacity': 0.58 } },
         // hover: the border draws itself around the voivodeship (gradient along the line, animated in setHoverWoj)
         { id: 'kontur-hover', type: 'line', source: 'wojLines', filter: ['==', ['get', 'slug'], ''],
@@ -326,7 +323,7 @@
           paint: { 'line-color': STAN_COL, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 6, 10, 14], 'line-blur': ['interpolate', ['linear'], ['zoom'], 5, 5, 10, 10], 'line-opacity': 0.3 } },
         { id: 'kontur-sel', type: 'line', source: 'woj', filter: ['==', ['get', 'slug'], ''],
           layout: { 'line-join': 'round', 'line-cap': 'round' },
-          paint: { 'line-color': STAN_COL, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1.8, 10, 2.8] } },
+          paint: { 'line-color': STAN_COL, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1.8, 10, 2.8], 'line-opacity': 1 } },
         // selected: walking approach (dashed) or the whole route (bright), with the car start
         { id: 'walk-casing', type: 'line', source: 'walk', filter: ['==', ['geometry-type'], 'LineString'],
           layout: { 'line-join': 'round', 'line-cap': 'round' },
@@ -494,6 +491,39 @@
     return null;
   }
 
+  /* Extra map detail fades in and out with the zoom instead of popping. Thresholds were set for a screen where the
+     whole country sits at zoom 6; on larger screens everything shifts by the difference. [layer, property, from, to, full] */
+  var FADES = [
+    ['park', 'fill-opacity', 7.0, 8.2, 0.45], ['park-line', 'line-opacity', 7.2, 8.4, 0.6],
+    ['park-protected', 'fill-opacity', 8.2, 9.2, 0.26], ['river', 'line-opacity', 7.8, 8.8, 1],
+    ['roads', 'line-opacity', 8.4, 9.6, 1], ['roads-minor', 'line-opacity', 10.8, 11.8, 1],
+    ['park-label', 'text-opacity', 8.0, 8.9, 1], ['water-label', 'text-opacity', 8.9, 9.8, 1],
+    ['village', 'text-opacity', 11, 11.8, 1], ['town', 'text-opacity', 8.5, 9.4, 1],
+    ['city', 'text-opacity', 7.6, 8.4, 1], ['city-major', 'text-opacity', 7.2, 8.0, 1]
+  ];
+  function setFades(base) {
+    var off = Math.max(-0.5, base - 6);
+    FADES.forEach(function (f) {
+      var a = f[2] + off, b = f[3] + off;
+      if (!map.getLayer(f[0])) return;
+      map.setLayerZoomRange(f[0], a - 0.01, 24);          // hidden names don't take space from visible ones
+      map.setPaintProperty(f[0], f[1], ['interpolate', ['linear'], ['zoom'], a, 0, b, f[4]]);
+    });
+  }
+  /* smooth change of a numeric paint property */
+  var tweens = {};
+  function tween(layer, prop, to, ms, done) {
+    var key = layer + '|' + prop, from = map.getPaintProperty(layer, prop);
+    if (typeof from !== 'number') from = 0;
+    if (tweens[key]) cancelAnimationFrame(tweens[key]);
+    var t0 = performance.now();
+    (function step() {
+      var k = REDUCED || !ms ? 1 : Math.min(1, (performance.now() - t0) / ms), e = k * k * (3 - 2 * k);
+      map.setPaintProperty(layer, prop, from + (to - from) * e);
+      if (k < 1) tweens[key] = requestAnimationFrame(step); else { delete tweens[key]; if (done) done(); }
+    })();
+  }
+
   /* How close the country and a voivodeship open, compared with just fitting them on screen (+1 = twice as close). */
   var HOME_BOOST = 0.3, REGION_BOOST = 0.4;
   function frameOf(bbox, boost, maxZoom) {
@@ -506,6 +536,7 @@
     var cam = map.cameraForBounds(POLAND, { padding: padding(false) });
     if (!cam) return;
     var z = cam.zoom - 0.15;
+    setFades(cam.zoom);
     map.setMaxBounds(null);
     map.setMinZoom(z);
     var ws = 512 * Math.pow(2, z);
@@ -554,11 +585,28 @@
   }
   function setSelWoj(slug) {
     if (!S.ready || S.selWoj === slug) return;
+    var had = S.selWoj;
     S.selWoj = slug;
-    var f = ['==', ['get', 'slug'], slug || ''];
-    map.setFilter('kontur-sel', f);
-    map.setFilter('kontur-glow', f);
-    map.getSource('mask').setData(slug ? maskFor(slug) : EMPTY);
+    var tok = S.selTok = (S.selTok || 0) + 1;
+    if (slug) {
+      var f = ['==', ['get', 'slug'], slug];
+      if (!had) { map.setPaintProperty('mask', 'fill-opacity', 0); map.setPaintProperty('kontur-sel', 'line-opacity', 0); map.setPaintProperty('kontur-glow', 'line-opacity', 0); }
+      map.setFilter('kontur-sel', f);
+      map.setFilter('kontur-glow', f);
+      map.getSource('mask').setData(maskFor(slug));
+      tween('mask', 'fill-opacity', 0.58, 900);
+      tween('kontur-sel', 'line-opacity', 1, 700);
+      tween('kontur-glow', 'line-opacity', 0.3, 900);
+    } else {
+      tween('kontur-sel', 'line-opacity', 0, 600);
+      tween('kontur-glow', 'line-opacity', 0, 600);
+      tween('mask', 'fill-opacity', 0, 900, function () {
+        if (tok !== S.selTok) return;
+        map.getSource('mask').setData(EMPTY);
+        map.setFilter('kontur-sel', ['==', ['get', 'slug'], '']);
+        map.setFilter('kontur-glow', ['==', ['get', 'slug'], '']);
+      });
+    }
   }
 
   function refreshHot() {
@@ -689,7 +737,7 @@
 
   function renderTabs() {
     $$('.tab').forEach(function (t) { t.setAttribute('aria-selected', String(t.getAttribute('data-tab') === S.tab)); });
-    $$('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-status') === S.filter.status)); });
+    $$('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(!!S.filter.stat[b.getAttribute('data-status')])); });
   }
 
   function regionRows() {
@@ -1724,7 +1772,11 @@
     });
     $$('.seg button').forEach(function (b) {
       b.addEventListener('click', function () {
-        S.filter.status = b.getAttribute('data-status');
+        var st = S.filter.stat, k = b.getAttribute('data-status');
+        st[k] = !st[k];
+        // both on = everything, one on = only those, none = nothing
+        S.filter.status = st['odkryte'] && st['do-odkrycia'] ? 'all' : st['odkryte'] ? 'odkryte' : st['do-odkrycia'] ? 'do-odkrycia' : 'none';
+        renderTabs();
         snd('tick');
         refreshPlaces(); renderPanel(); if (S.route.name === 'place') renderCard(false);
       });
@@ -1791,13 +1843,15 @@
     });
   }
 
-  /* the name in one line, exactly as wide as the panel */
+  /* the name in two lines, both exactly as wide as the panel */
   function fitBrand() {
-    var t = $('.brand-t'), b = $('.brand');
-    if (!t || !b || !b.clientWidth) return;
-    t.style.fontSize = '100px';
-    var w = t.getBoundingClientRect().width;
-    if (w) t.style.fontSize = (100 * b.clientWidth / w).toFixed(2) + 'px';
+    var b = $('.brand');
+    if (!b || !b.clientWidth) return;
+    $$('.brand-t', b).forEach(function (t) {           // each line stretched to the same width
+      t.style.fontSize = '100px';
+      var w = t.getBoundingClientRect().width;
+      if (w) t.style.fontSize = (100 * b.clientWidth / w).toFixed(2) + 'px';
+    });
   }
   fitBrand();
   if (document.fonts) document.fonts.ready.then(fitBrand);
