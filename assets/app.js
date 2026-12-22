@@ -670,7 +670,51 @@
     return h;
   }
 
+  var LOCKED_GROUP = 'trasy';
+  function isRouteType(t) { return t === 'trasa-gorska' || t === 'trasa-spacerowa'; }
+  function typeUse(t) {
+    return S.places.filter(function (p) { return p.typ === t || (p.dodatkowe || []).indexOf(t) >= 0; }).length;
+  }
+  function katToggle() {
+    return '<div class="kat-mode seg" role="group" aria-label="Widok kategorii">' +
+      '<button data-km="filter" aria-pressed="' + (S.katMode !== 'edit') + '">Filtruj</button>' +
+      '<button data-km="edit" aria-pressed="' + (S.katMode === 'edit') + '">Edytuj kategorie</button></div>';
+  }
+  /* edit mode: groups ("kategorie") with their types ("podkategorie") */
+  function managerView() {
+    var gcount = {};
+    allItems().forEach(function (p) { p._groups.forEach(function (g) { gcount[g] = (gcount[g] || 0) + 1; }); });
+    var h = katToggle();
+    S.groups.forEach(function (g, gi) {
+      var locked = g.id === LOCKED_GROUP;
+      var types = Object.keys(S.types).filter(function (t) { return S.types[t].grupa === g.id; });
+      h += '<section class="kg" data-g="' + g.id + '">' +
+        '<div class="kg-head"><button class="kg-ico" data-k="gicon" title="Zmień ikonę kategorii">' + icon(g.ikona) + '</button>' +
+        '<span class="kg-name" data-k="grename" title="Dwuklik zmienia nazwę">' + esc(g.nazwa) + '</span>' +
+        '<span class="count">' + (gcount[g.id] || 0) + '</span>' +
+        '<span class="kg-tools"><button data-k="gup" aria-label="W górę"' + (gi ? '' : ' disabled') + '>↑</button>' +
+        '<button data-k="gdown" aria-label="W dół"' + (gi < S.groups.length - 1 ? '' : ' disabled') + '>↓</button>' +
+        (locked ? '' : '<button data-k="gdel" aria-label="Usuń kategorię">×</button>') + '</span></div>' +
+        types.map(function (t) {
+          var rt = isRouteType(t), n = rt ? S.routes.filter(function (r) { return r.typ === t; }).length : typeUse(t);
+          return '<div class="kt" data-t="' + t + '"><button class="kt-ico" data-k="ticon" title="Zmień ikonę">' + icon(t) + '</button>' +
+            '<span class="kt-name" data-k="trename" title="Dwuklik zmienia nazwę">' + esc(S.types[t].nazwa) + '</span>' +
+            '<span class="count">' + n + '</span>' +
+            (rt ? '' : '<label class="kt-move" title="Przenieś do innej kategorii">↪<select data-k="tmove" aria-label="Przenieś do kategorii">' +
+              S.groups.filter(function (x) { return x.id !== LOCKED_GROUP; }).map(function (x) {
+                return '<option value="' + x.id + '"' + (x.id === g.id ? ' selected' : '') + '>' + esc(x.nazwa) + '</option>';
+              }).join('') + '</select></label>' +
+              '<button class="kt-del" data-k="tdel" aria-label="Usuń podkategorię">×</button>') + '</div>';
+        }).join('') +
+        (locked ? '' : '<button class="kt-add" data-k="tadd">+ Podkategoria</button>') + '</section>';
+    });
+    h += '<button class="kg-add" data-k="gadd">+ Nowa kategoria</button>';
+    h += '<p class="edit-hint">Dwuklik na nazwie zmienia ją. Ikonę zmienisz kliknięciem. Liczby to miejsca, które mają daną (pod)kategorię.</p>';
+    return h;
+  }
+
   function categoriesView() {
+    if (S.edit && S.katMode === 'edit') return managerView();
     var counts = {};
     allItems().forEach(function (p) {
       if (S.filter.status !== 'all' && p.status !== S.filter.status) return;
@@ -685,7 +729,7 @@
     var shown = allItems().filter(visible).length;
     h += '<div class="cat-foot"><span>Na mapie ' + shown + ' z ' + allItems().length + ' miejsc</span>' +
       '<button class="btn-ghost" data-clear' + (S.filter.groups.length ? '' : ' disabled') + '>Wyczyść</button></div>';
-    if (S.edit) h += '<p class="edit-hint">Dwuklik na nazwie kategorii zmienia nazwę.</p>';
+    if (S.edit) h = katToggle() + h + '<p class="edit-hint">Dwuklik na nazwie kategorii zmienia nazwę.</p>';
     return h;
   }
 
@@ -1047,15 +1091,196 @@
     recount(); refreshPlaces(); refreshHot(); rerender();
     return savePlace(id, function (q) { fn(q); }, message);
   }
-  function editKat(fn, message) {
-    fn(S.kat);
+  function editKat(fn, message) { return editKatPlaces(fn, null, message); }
+
+  function slug(s) {
+    var map = { 'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ó': 'o', 'ś': 's', 'ź': 'z', 'ż': 'z' };
+    return s.toLowerCase().replace(/[ąćęłńóśźż]/g, function (c) { return map[c]; }).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'kategoria';
+  }
+  function freeId(base, taken) { var id = base, i = 2; while (taken(id)) id = base + '-' + i++; return id; }
+  /* icons drawn on the map are cached: drop them so a changed icon is redrawn */
+  function dropIcons(t) {
+    if (!S.ready) return;
+    ['on', 'off'].forEach(function (s) { if (map.hasImage('ico-' + t + '-' + s)) map.removeImage('ico-' + t + '-' + s); });
+  }
+  function afterKat() {
     S.places.forEach(function (p) { p._groups = groupsOf(p); });
-    rerender();
+    S.routes.forEach(function (r) { r._groups = groupsOf(r); });
+    recount(); refreshPlaces(); refreshHot(); rerender();
+  }
+  /* change categories (and, if needed, the places using them) here and in the repository, in one commit */
+  function editKatPlaces(fnKat, fnPlaces, message) {
+    fnKat(S.kat);
+    if (fnPlaces) S.places.forEach(fnPlaces);
+    S.types = S.kat.typy; S.groups = S.kat.grupy;
+    S.groupById = {}; S.groups.forEach(function (g) { S.groupById[g.id] = g; });
+    afterKat();
     return save(message, function (read) {
-      return read('data/kategorie.json').then(function (txt) {
-        var d = JSON.parse(txt); fn(d);
-        return [{ path: 'data/kategorie.json', text: jsonText(d) }];
+      return Promise.all([read('data/kategorie.json'), fnPlaces ? read('data/miejsca.json') : null]).then(function (t) {
+        var k = JSON.parse(t[0]); fnKat(k);
+        var out = [{ path: 'data/kategorie.json', text: jsonText(k) }];
+        if (fnPlaces) { var m = JSON.parse(t[1]); m.miejsca.forEach(fnPlaces); out.push({ path: 'data/miejsca.json', text: jsonText(m) }); }
+        return out;
       });
+    });
+  }
+
+  function iconChoices(current) {
+    var seen = {}, out = '';
+    Object.keys(S.types).forEach(function (t) {
+      var d = S.types[t].d;
+      if (seen[d]) return;
+      seen[d] = 1;
+      out += '<button class="ico-pick' + (t === current ? ' on' : '') + '" data-pick="' + t + '" title="' + esc(S.types[t].nazwa) + '">' + icon(t) + '</button>';
+    });
+    return '<div class="ico-grid">' + out + '</div>';
+  }
+  /* small dialog builder on top of #dlg; ok(values) returns false to keep it open */
+  function askDialog(title, body, okLabel, ok) {
+    var d = $('#dlg'), box = $('.dlg-box', d);
+    box.innerHTML = '<h2 id="dlg-title">' + esc(title) + '</h2>' + body + '<p class="small" id="dlg-msg"></p>' +
+      '<div class="dlg-actions"><button class="btn-ghost" data-dlg="close">Anuluj</button><button class="btn-ok" data-dlg="ok">' + esc(okLabel) + '</button></div>';
+    S.dlgOk = ok;
+    d.hidden = false;
+    requestAnimationFrame(function () { d.classList.add('on'); });
+    var f = $('input[type=text]', box) || $('[data-dlg="ok"]', box);
+    if (f) f.focus();
+  }
+  function dlgValues() {
+    var box = $('#dlg .dlg-box'), pick = $('.ico-pick.on', box), name = $('#dlg-name', box), sel = $('#dlg-sel', box);
+    return { name: name ? name.value.trim().replace(/\s+/g, ' ') : '', icon: pick ? pick.getAttribute('data-pick') : null, sel: sel ? sel.value : null };
+  }
+
+  function addGroup() {
+    askDialog('Nowa kategoria', '<label class="fld"><span>Nazwa</span><input type="text" id="dlg-name" autocomplete="off"></label><p class="small">Ikona</p>' + iconChoices(''), 'Dodaj', function (v) {
+      if (!v.name) { $('#dlg-msg').textContent = 'Wpisz nazwę.'; return false; }
+      if (!v.icon) { $('#dlg-msg').textContent = 'Wybierz ikonę.'; return false; }
+      var id = freeId(slug(v.name), function (x) { return S.groupById[x]; });
+      editKatPlaces(function (k) {
+        if (!k.grupy.some(function (g) { return g.id === id; })) k.grupy.splice(Math.max(0, k.grupy.length), 0, { id: id, nazwa: v.name, ikona: v.icon });
+      }, null, 'Nowa kategoria: ' + v.name);
+    });
+  }
+  function addType(gid) {
+    askDialog('Nowa podkategoria w: ' + S.groupById[gid].nazwa, '<label class="fld"><span>Nazwa</span><input type="text" id="dlg-name" autocomplete="off"></label><p class="small">Ikona na mapie</p>' + iconChoices(''), 'Dodaj', function (v) {
+      if (!v.name) { $('#dlg-msg').textContent = 'Wpisz nazwę.'; return false; }
+      if (!v.icon) { $('#dlg-msg').textContent = 'Wybierz ikonę.'; return false; }
+      var id = freeId(slug(v.name), function (x) { return S.types[x]; }), d = S.types[v.icon].d;
+      editKatPlaces(function (k) { if (!k.typy[id]) k.typy[id] = { nazwa: v.name, grupa: gid, d: d }; }, null,
+        'Nowa podkategoria: ' + v.name + ' (' + S.groupById[gid].nazwa + ')');
+    });
+  }
+  function pickIcon(kind, id) {
+    var cur = kind === 'g' ? S.groupById[id].ikona : id;
+    askDialog('Ikona: ' + (kind === 'g' ? S.groupById[id].nazwa : S.types[id].nazwa), iconChoices(cur), 'Zapisz', function (v) {
+      if (!v.icon || v.icon === cur) return;
+      if (kind === 'g') {
+        var ic = v.icon;
+        editKatPlaces(function (k) { k.grupy.forEach(function (g) { if (g.id === id) g.ikona = ic; }); }, null, 'Ikona kategorii: ' + S.groupById[id].nazwa);
+      } else {
+        var d = S.types[v.icon].d;
+        dropIcons(id);
+        editKatPlaces(function (k) { if (k.typy[id]) k.typy[id].d = d; }, null, 'Ikona podkategorii: ' + S.types[id].nazwa);
+      }
+    });
+  }
+  function moveGroup(id, dir) {
+    editKatPlaces(function (k) {
+      var i = k.grupy.findIndex(function (g) { return g.id === id; }), j2 = i + dir;
+      if (i < 0 || j2 < 0 || j2 >= k.grupy.length) return;
+      var g = k.grupy.splice(i, 1)[0]; k.grupy.splice(j2, 0, g);
+    }, null, 'Kolejność kategorii: ' + S.groupById[id].nazwa + (dir < 0 ? ' w górę' : ' w dół'));
+  }
+  function deleteGroup(id) {
+    var types = Object.keys(S.types).filter(function (t) { return S.types[t].grupa === id; });
+    if (types.length) { toast('Najpierw przenieś albo usuń podkategorie z „' + S.groupById[id].nazwa + '”.', 'err', 6000); return; }
+    var name = S.groupById[id].nazwa;
+    askDialog('Usunąć kategorię „' + name + '”?', '<p>Jest pusta, nic na mapie się nie zmieni.</p>', 'Usuń', function () {
+      S.filter.groups = S.filter.groups.filter(function (g) { return g !== id; });
+      editKatPlaces(function (k) { k.grupy = k.grupy.filter(function (g) { return g.id !== id; }); }, null, 'Usunięta kategoria: ' + name);
+    });
+  }
+  function moveType(t, gid) {
+    var from = S.groupById[S.types[t].grupa].nazwa;
+    editKatPlaces(function (k) { if (k.typy[t]) k.typy[t].grupa = gid; }, null, 'Podkategoria ' + S.types[t].nazwa + ': ' + from + ' → ' + S.groupById[gid].nazwa);
+  }
+  function deleteType(t) {
+    var name = S.types[t].nazwa, n = typeUse(t);
+    var others = Object.keys(S.types).filter(function (x) { return x !== t && !isRouteType(x); });
+    var def = others.filter(function (x) { return S.types[x].grupa === S.types[t].grupa; })[0] || others[0];
+    var body = n
+      ? '<p>Ma ją ' + n + ' ' + (n === 1 ? 'miejsce' : 'miejsc') + '. Jeśli to ich główna podkategoria, dostaną tę:</p>' +
+        '<label class="fld"><span>Zamiast niej</span><select id="dlg-sel">' + S.groups.filter(function (g) { return g.id !== LOCKED_GROUP; }).map(function (g) {
+          var opts = others.filter(function (x) { return S.types[x].grupa === g.id; });
+          return opts.length ? '<optgroup label="' + esc(g.nazwa) + '">' + opts.map(function (x) { return '<option value="' + x + '"' + (x === def ? ' selected' : '') + '>' + esc(S.types[x].nazwa) + '</option>'; }).join('') + '</optgroup>' : '';
+        }).join('') + '</select></label><p class="small">Jako dodatkowa po prostu zniknie z tych miejsc.</p>'
+      : '<p>Nie ma jej żadne miejsce.</p>';
+    askDialog('Usunąć podkategorię „' + name + '”?', body, 'Usuń', function (v) {
+      var rep = v.sel;
+      editKatPlaces(function (k) {
+        delete k.typy[t];
+        k.grupy.forEach(function (g) {
+          if (g.ikona === t) g.ikona = Object.keys(k.typy).filter(function (x) { return k.typy[x].grupa === g.id; })[0] || rep || Object.keys(k.typy)[0];
+        });
+      }, n ? function (p) {
+        if (p.typ === t) { p.typ = rep; p.dodatkowe = (p.dodatkowe || []).filter(function (x) { return x !== rep; }); }
+        if (p.dodatkowe) p.dodatkowe = p.dodatkowe.filter(function (x) { return x !== t; });
+      } : null, 'Usunięta podkategoria: ' + name + (n ? ' (zamiana na ' + S.types[rep].nazwa + ')' : ''));
+    });
+  }
+  function renameType(t, el) {
+    var cur = S.types[t].nazwa, inp = document.createElement('input');
+    inp.className = 'rename'; inp.value = cur;
+    el.textContent = ''; el.appendChild(inp); inp.focus(); inp.select();
+    var done = false;
+    function finish(ok) {
+      if (done) return; done = true;
+      var v = inp.value.trim().replace(/\s+/g, ' ');
+      if (!ok || !v || v === cur) { rerender(); return; }
+      editKatPlaces(function (k) { if (k.typy[t]) k.typy[t].nazwa = v; }, null, 'Podkategoria: ' + cur + ' → ' + v);
+    }
+    inp.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); finish(true); } else if (e.key === 'Escape') finish(false); });
+    inp.addEventListener('blur', function () { finish(true); });
+  }
+
+  function bindManager() {
+    body.addEventListener('click', function (e) {
+      var km = e.target.closest('[data-km]');
+      if (km) { S.katMode = km.getAttribute('data-km'); renderPanel(true); return; }
+      var b = e.target.closest('[data-k]');
+      if (!b || !S.edit || S.katMode !== 'edit' || b.tagName === 'SELECT') return;
+      var k = b.getAttribute('data-k'), g = b.closest('[data-g]'), t = b.closest('[data-t]');
+      var gid = g && g.getAttribute('data-g'), tid = t && t.getAttribute('data-t');
+      if (k === 'gadd') addGroup();
+      else if (k === 'tadd') addType(gid);
+      else if (k === 'gup') moveGroup(gid, -1);
+      else if (k === 'gdown') moveGroup(gid, 1);
+      else if (k === 'gdel') deleteGroup(gid);
+      else if (k === 'tdel') deleteType(tid);
+      else if (k === 'gicon') pickIcon('g', gid);
+      else if (k === 'ticon') pickIcon('t', tid);
+    });
+    body.addEventListener('dblclick', function (e) {
+      if (!S.edit || S.katMode !== 'edit') return;
+      var n = e.target.closest('[data-k="grename"], [data-k="trename"]');
+      if (!n) return;
+      e.preventDefault();
+      if (n.getAttribute('data-k') === 'grename') startRename('g', n.closest('[data-g]').getAttribute('data-g'), n);
+      else renameType(n.closest('[data-t]').getAttribute('data-t'), n);
+    });
+    body.addEventListener('change', function (e) {
+      if (e.target.getAttribute('data-k') !== 'tmove' || !S.edit) return;
+      var t = e.target.closest('[data-t]').getAttribute('data-t');
+      if (e.target.value !== S.types[t].grupa) moveType(t, e.target.value);
+    });
+    $('#dlg').addEventListener('click', function (e) {
+      var p = e.target.closest('.ico-pick');
+      if (p) { $$('.ico-pick', $('#dlg')).forEach(function (x) { x.classList.toggle('on', x === p); }); return; }
+      var ok = e.target.closest('[data-dlg="ok"]');
+      if (ok && S.dlgOk) { var keep = S.dlgOk(dlgValues()) === false; if (!keep) { S.dlgOk = null; closeDialog(); } }
+    });
+    $('#dlg').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target.id === 'dlg-name' && S.dlgOk) { e.preventDefault(); $('[data-dlg="ok"]', $('#dlg')).click(); }
     });
   }
 
@@ -1273,7 +1498,7 @@
     var d = $('#dlg'), box = $('.dlg-box', d);
     box.innerHTML = S.edit
       ? '<h2 id="dlg-title">Tryb edycji jest włączony</h2>' +
-        '<p>Dwuklik na nazwie miejsca w liście lub w karcie zmienia nazwę, a dwuklik na kategorii w zakładce Kategorie zmienia jej nazwę. W karcie zmienisz kategorie i status oraz dodasz zdjęcia.</p>' +
+        '<p>Dwuklik na nazwie miejsca w liście lub w karcie zmienia nazwę. W karcie zmienisz kategorie i status oraz dodasz zdjęcia. W zakładce Kategorie → „Edytuj kategorie” dodasz, usuniesz, przestawisz i przeniesiesz kategorie i podkategorie.</p>' +
         '<p class="small">Klucz jest zapisany tylko w tej przeglądarce.</p>' +
         '<div class="dlg-actions"><button class="btn-ghost" data-dlg="logout">Wyłącz edycję</button><button class="btn-ok" data-dlg="close">Gotowe</button></div>'
       : '<h2 id="dlg-title">Tryb edycji</h2>' +
@@ -1423,6 +1648,7 @@
   bindUI();
   bindGallery();
   bindEditing();
+  bindManager();
   Promise.all([loadContent(), getJSON('data/wojewodztwa-kontur.geojson'), getJSON('data/wojewodztwa-etykiety.geojson'),
     getJSON('data/trasy.json').catch(function () { return { dojscia: {}, trasy: [] }; })])
     .then(function (d) {

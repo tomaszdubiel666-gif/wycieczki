@@ -350,3 +350,37 @@ button.status:hover .status-alt { opacity: .7; max-width: 140px; }
 .walk-nav:hover { text-decoration: underline; }
 .cat .rename { position: relative; z-index: 2; }
 .tip-where { display: block; margin: -2px 0 4px; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: var(--mute); }
+
+/* ---------- category manager (edit mode) ---------- */
+.kat-mode { margin-bottom: 8px; }
+.kat-mode button { flex: 1; }
+.kg { display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); }
+.kg + .kg { margin-top: 8px; }
+.kg-head { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.kg-name { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; cursor: text; }
+.kt { display: flex; align-items: center; gap: 8px; min-height: 36px; padding-left: 18px; font-size: 14px; color: var(--sub); }
+.kt-name { flex: 1; min-width: 0; cursor: text; }
+.kg .count { font-family: var(--mono); font-size: 12px; color: var(--mute); }
+.kg-ico, .kt-ico { width: 32px; height: 32px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line-strong); border-radius: 50%; background: none; color: var(--txt); }
+.kt-ico { width: 28px; height: 28px; }
+.kg-ico:hover, .kt-ico:hover { border-color: var(--lime); }
+.kg-ico .ico, .kt-ico .ico { width: 15px; height: 15px; }
+.kg-tools { display: flex; gap: 2px; }
+.kg-tools button, .kt-del { width: 26px; height: 26px; border: 0; border-radius: 8px; background: none; color: var(--mute); font-size: 14px; }
+.kg-tools button:hover:not(:disabled), .kt-del:hover { background: rgba(255, 255, 255, 0.1); color: var(--txt); }
+.kg-tools button:disabled { opacity: .25; cursor: default; }
+.kt-del:hover, .kg-tools [data-k="gdel"]:hover { background: #E35D4F; color: #fff; }
+.kt-move { position: relative; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; color: var(--mute); cursor: pointer; }
+.kt-move:hover { background: rgba(255, 255, 255, 0.1); color: var(--txt); }
+.kt-move select { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.kt-move select option, .fld select option, .fld select optgroup { background: #182023; color: var(--txt); }
+.kt-add { align-self: flex-start; margin: 4px 0 0 18px; height: 30px; padding: 0 10px; border: 1px dashed var(--line-strong); border-radius: 9px; background: none; color: var(--sub); font-size: 13px; }
+.kt-add:hover, .kg-add:hover { border-color: var(--lime); color: var(--txt); }
+.kg-add { margin-top: 10px; height: 42px; border: 1.5px dashed var(--line-strong); border-radius: 12px; background: none; color: var(--sub); font-size: 14px; }
+.ico-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; max-height: 240px; overflow: auto; }
+.ico-pick { height: 42px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line-strong); border-radius: 10px; background: none; color: var(--txt); }
+.ico-pick .ico { width: 18px; height: 18px; }
+.ico-pick:hover { border-color: var(--sub); }
+.ico-pick.on { border-color: var(--lime); background: var(--lime-soft); color: var(--lime); }
+.fld select { height: 46px; padding: 0 10px; border-radius: 11px; border: 1px solid var(--line-strong); background: rgba(0, 0, 0, 0.3); color: var(--txt); font-size: 14px; }
+.fld input[type="text"] { font-family: inherit; }
