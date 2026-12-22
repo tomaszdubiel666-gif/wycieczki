@@ -219,6 +219,23 @@
     }
     return ['within', plShape];
   }
+  /* every voivodeship border as separate lines, so a gradient can run along each of them */
+  function wojLines() {
+    var fs = [];
+    S.woj.features.forEach(function (f) {
+      polysOf(f.geometry).forEach(function (poly) {
+        fs.push({ type: 'Feature', properties: { slug: f.properties.slug }, geometry: { type: 'LineString', coordinates: poly[0] } });
+      });
+    });
+    return { type: 'FeatureCollection', features: fs };
+  }
+  /* a border drawn up to p (0–1), growing both ways from its start point */
+  function drawn(p, col) {
+    var none = 'rgba(0,0,0,0)';
+    if (p <= 0) return ['step', ['line-progress'], none, 0.5, none];
+    if (p >= 1) return ['step', ['line-progress'], col, 0.5, col];
+    return ['step', ['line-progress'], col, p / 2, none, 1 - p / 2, col];
+  }
   function nameExpr() { return ['coalesce', ['get', 'name:pl'], ['get', 'name']]; }
   function pinFilter(exclude) { return ['all', ['!', ['has', 'point_count']], ['!', ['in', ['get', 'id'], ['literal', exclude]]]]; }
 
@@ -229,6 +246,7 @@
       sources: {
         omt: { type: 'vector', url: TILES },
         woj: { type: 'geojson', data: S.woj, promoteId: 'slug' },
+        wojLines: { type: 'geojson', data: wojLines(), lineMetrics: true },
         wojLabels: { type: 'geojson', data: S.labels },
         mask: { type: 'geojson', data: EMPTY },
         pts: { type: 'geojson', data: EMPTY, cluster: true, clusterRadius: 32, clusterMaxZoom: 16, clusterMinPoints: 2,
@@ -296,12 +314,13 @@
             'text-size': ['interpolate', ['linear'], ['zoom'], 5.5, 10, 10, 13.5] },
           paint: { 'text-color': '#C3CBC9', 'text-halo-color': '#0E1517', 'text-halo-width': 1.4 } },
         { id: 'mask', type: 'fill', source: 'mask', paint: { 'fill-color': '#081013', 'fill-opacity': 0.58 } },
-        { id: 'kontur-hover', type: 'line', source: 'woj', filter: ['==', ['get', 'slug'], ''],
+        // hover: the border draws itself around the voivodeship (gradient along the line, animated in setHoverWoj)
+        { id: 'kontur-hover', type: 'line', source: 'wojLines', filter: ['==', ['get', 'slug'], ''],
           layout: { 'line-join': 'round', 'line-cap': 'round' },
-          paint: { 'line-color': STAN_COL, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1.4, 10, 2.2], 'line-opacity': 0.9 } },
-        { id: 'kontur-hover-glow', type: 'line', source: 'woj', filter: ['==', ['get', 'slug'], ''],
+          paint: { 'line-gradient': drawn(0, LIME), 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1.4, 10, 2.2], 'line-opacity': 0.95 } },
+        { id: 'kontur-hover-glow', type: 'line', source: 'wojLines', filter: ['==', ['get', 'slug'], ''],
           layout: { 'line-join': 'round', 'line-cap': 'round' },
-          paint: { 'line-color': STAN_COL, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 5, 10, 12], 'line-blur': ['interpolate', ['linear'], ['zoom'], 5, 4, 10, 9], 'line-opacity': 0.22 } },
+          paint: { 'line-gradient': drawn(0, LIME), 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 5, 10, 12], 'line-blur': ['interpolate', ['linear'], ['zoom'], 5, 4, 10, 9], 'line-opacity': 0.22 } },
         { id: 'kontur-glow', type: 'line', source: 'woj', filter: ['==', ['get', 'slug'], ''],
           layout: { 'line-join': 'round', 'line-cap': 'round' },
           paint: { 'line-color': STAN_COL, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 6, 10, 14], 'line-blur': ['interpolate', ['linear'], ['zoom'], 5, 5, 10, 10], 'line-opacity': 0.3 } },
@@ -399,7 +418,7 @@
     });
     map.touchZoomRotate.disableRotation();
     window.__mapa = map;
-    map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Granice województw: PRG, GUGiK · Szlaki © OpenStreetMap · Wysokości EU-DEM' }), 'bottom-right');
+    map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Granice województw: PRG, GUGiK · Szlaki © OpenStreetMap · Wysokości EU-DEM · Wysokość kursora: Mapzen Terrain Tiles (AWS)' }), 'bottom-right');
     map.on('styleimagemissing', function (e) {
       if (map.hasImage(e.id)) return;
       var img = drawImage(e.id);
@@ -518,6 +537,20 @@
     if (slug) map.setFeatureState({ source: 'woj', id: slug }, { hover: true });
     map.setFilter('kontur-hover', ['==', ['get', 'slug'], slug || '']);
     map.setFilter('kontur-hover-glow', ['==', ['get', 'slug'], slug || '']);
+    drawBorder(slug);
+  }
+  var drawRaf = 0;
+  function drawBorder(slug) {
+    cancelAnimationFrame(drawRaf);
+    if (!slug) return;
+    var col = S.wojBySlug[slug].found ? LIME : EMBER, t0 = performance.now(), DUR = REDUCED ? 0 : 560;
+    (function step() {
+      var k = DUR ? Math.max(0, Math.min(1, (performance.now() - t0) / DUR)) : 1, p = 1 - Math.pow(1 - k, 3);
+      var g = drawn(p, col);
+      map.setPaintProperty('kontur-hover', 'line-gradient', g);
+      map.setPaintProperty('kontur-hover-glow', 'line-gradient', g);
+      if (k < 1 && S.hoverWoj === slug) drawRaf = requestAnimationFrame(step);
+    })();
   }
   function setSelWoj(slug) {
     if (!S.ready || S.selWoj === slug) return;
@@ -1758,6 +1791,17 @@
     });
   }
 
+  /* the name in one line, exactly as wide as the panel */
+  function fitBrand() {
+    var t = $('.brand-t'), b = $('.brand');
+    if (!t || !b || !b.clientWidth) return;
+    t.style.fontSize = '100px';
+    var w = t.getBoundingClientRect().width;
+    if (w) t.style.fontSize = (100 * b.clientWidth / w).toFixed(2) + 'px';
+  }
+  fitBrand();
+  if (document.fonts) document.fonts.ready.then(fitBrand);
+  window.addEventListener('resize', fitBrand);
   bindUI();
   bindGallery();
   bindEditing();

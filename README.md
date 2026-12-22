@@ -55,7 +55,7 @@ Strona i repozytorium są publiczne, więc zdjęcia też. Jedno zdjęcie to oko�
 
 ## Jak działa mapa
 
-- Z daleka widać same granice Polski i województw (bez nazw i bez sąsiednich krajów); nazwa i licznik pokazują się w dymku po najechaniu. Obrys podświetla się na limonkowo, gdy w województwie coś jest odblokowane, a na czerwono, gdy nic. Zoom (scroll, +/−) działa wszędzie, od całej Polski po maksymalne przybliżenie; to, jak blisko otwiera się kraj i województwo, ustawiają `HOME_BOOST` i `REGION_BOOST` w `assets/app.js`.
+- Z daleka widać same granice Polski i województw (bez nazw i bez sąsiednich krajów); nazwa i licznik pokazują się w dymku po najechaniu. Obrys po najechaniu rysuje się wokół województwa (limonkowy, gdy coś jest tam odblokowane, czerwony, gdy nic). Zoom (scroll, +/−) działa wszędzie, od całej Polski po maksymalne przybliżenie; to, jak blisko otwiera się kraj i województwo, ustawiają `HOME_BOOST` i `REGION_BOOST` w `assets/app.js`.
 - Po wybraniu województwa mapa przybliża się do niego, a reszta kraju jest przygaszona. Przesuwać i oddalać można tylko w obrębie tego widoku. Kliknięcie sąsiedniego województwa, przy dowolnym przybliżeniu, przenosi na nie.
 - Granice województw na mapie pochodzą z `data/wojewodztwa-kontur.geojson`: to prawdziwe granice, w których tylko ostre załamania mają zaokrąglone narożniki (promień około 900 m). Odcinki proste zostają nietknięte, a wspólne granice sąsiadów są identyczne. Plik powstaje skryptem `python3 narzedzia/kontur.py` z `data/wojewodztwa.geojson`.
 - Miejsca, które z danego przybliżenia nachodziłyby na siebie, łączą się w kółko z liczbą. Przybliżenie albo kliknięcie kółka je rozdziela. Nazwy miejsc pokazują się tylko tam, gdzie mieszczą się bez zasłaniania innych ikon i nazw (próbują po prawej, lewej, nad i pod ikoną). Nazwę zawsze widać po najechaniu na miejsce i po jego wybraniu.
@@ -76,7 +76,7 @@ python3 narzedzia/trasy.py swietokrzyskie-latest.osm.pbf
 
 ## Klimat
 
-`assets/klimat.js`: mgła wojny (gęsta nad nieodkrytym, znika nad województwami z odkrytymi miejscami i przy przybliżeniu), mgiełka od dołu, winieta, iskry nad odkrytymi miejscami i dźwięki syntezowane w przeglądarce (Web Audio, bez plików): dzwon z krótkim rozbłyskiem przy otwarciu odblokowanej karty, ciężki zamknięty zatrzask przy nieodblokowanej, powiew przy przelocie i zoomie, gong przy oznaczeniu „odkryte”, cichy dron w tle. Dwa przyciski obok „Cała Polska” włączają i wyłączają efekty i dron; wybór zapamiętuje przeglądarka. Ruch wyłącza się przy ustawieniu „ogranicz animacje”.
+`assets/klimat.js`: mgła wojny (gęsta nad nieodkrytym, znika nad województwami z odkrytymi miejscami i przy przybliżeniu), mgiełka od dołu, winieta, iskry nad odkrytymi miejscami i dźwięki syntezowane w przeglądarce (Web Audio, bez plików): dzwon z krótkim rozbłyskiem przy otwarciu odblokowanej karty, ciężki zamknięty zatrzask przy nieodblokowanej, powiew przy przelocie i zoomie, gong przy oznaczeniu „odkryte”, cichy dron w tle. Do tego latarka (mgła rzednie wokół kursora) i HUD na dole ekranu ze współrzędnymi kursora i wysokością n.p.m. (Mapzen Terrain Tiles z AWS, pobierane na bieżąco). Dwa przyciski obok „Cała Polska” włączają i wyłączają efekty i dron; wybór zapamiętuje przeglądarka. Ruch wyłącza się przy ustawieniu „ogranicz animacje”.
 
 ## Z czego to jest zrobione
 

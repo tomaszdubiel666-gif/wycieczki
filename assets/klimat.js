@@ -105,6 +105,16 @@
       if (maskDirty) { drawMask(); maskDirty = false; }
       fogG.globalCompositeOperation = 'destination-out';
       fogG.drawImage(mask, 0, 0);
+      // the lantern: the fog thins out around the cursor
+      if (lamp.k > 0.01) {
+        var lx = lamp.x * RES, ly = lamp.y * RES, lr = 190 * RES;
+        var lg = fogG.createRadialGradient(lx, ly, 0, lx, ly, lr);
+        lg.addColorStop(0, 'rgba(0,0,0,' + (0.8 * lamp.k).toFixed(3) + ')');
+        lg.addColorStop(0.45, 'rgba(0,0,0,' + (0.45 * lamp.k).toFixed(3) + ')');
+        lg.addColorStop(1, 'rgba(0,0,0,0)');
+        fogG.fillStyle = lg;
+        fogG.fillRect(lx - lr, ly - lr, lr * 2, lr * 2);
+      }
       fogG.globalCompositeOperation = 'source-over';
     }
     // low mist rising from the bottom of the screen, always there, barely
@@ -164,12 +174,68 @@
     lastCenter = c;
   }
 
+  /* ---------------- lantern: follows the cursor with a little lag ---------------- */
+
+  var lamp = { x: -999, y: -999, tx: -999, ty: -999, k: 0, on: false };
+  function lampStep(dt) {
+    var f = Math.min(1, dt * 7);
+    lamp.x += (lamp.tx - lamp.x) * f; lamp.y += (lamp.ty - lamp.y) * f;
+    lamp.k += ((lamp.on ? 1 : 0) - lamp.k) * Math.min(1, dt * 4);
+  }
+
+  /* ---------------- HUD: the cursor's position and height ---------------- */
+
+  var hud, hudC, hudH, tiles = {}, tileCount = 0, lastLL = null;
+  function dms(v, pos, neg) {
+    var a = Math.abs(v), d = Math.floor(a), m = Math.floor((a - d) * 60), sec = Math.round(((a - d) * 60 - m) * 60);
+    if (sec === 60) { sec = 0; m++; } if (m === 60) { m = 0; d++; }
+    return d + '°' + (m < 10 ? '0' : '') + m + '′' + (sec < 10 ? '0' : '') + sec + '″' + (v >= 0 ? pos : neg);
+  }
+  /* heights from Mapzen terrain tiles (terrarium PNG, public on AWS); fetched lazily, kept for the session */
+  function tile(z, x, y) {
+    var key = z + '/' + x + '/' + y;
+    if (tiles[key]) return tiles[key];
+    if (tileCount > 120) { tiles = {}; tileCount = 0; }
+    tileCount++;
+    var t = tiles[key] = { data: null };
+    var img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function () {
+      try {
+        var c = document.createElement('canvas'); c.width = c.height = 256;
+        var g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+        t.data = g.getImageData(0, 0, 256, 256).data;
+        if (lastLL) showHud(lastLL);
+      } catch (e) { t.failed = true; }
+    };
+    img.onerror = function () { t.failed = true; };
+    img.src = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/' + key + '.png';
+    return t;
+  }
+  function heightAt(ll) {
+    var z = Math.max(8, Math.min(12, Math.round(map.getZoom())));
+    var n = Math.pow(2, z), lat = ll.lat * Math.PI / 180;
+    var fx = (ll.lng + 180) / 360 * n, fy = (1 - Math.log(Math.tan(lat) + 1 / Math.cos(lat)) / Math.PI) / 2 * n;
+    var t = tile(z, Math.floor(fx), Math.floor(fy));
+    if (!t.data) return null;
+    var px = Math.min(255, Math.floor((fx % 1) * 256)), py = Math.min(255, Math.floor((fy % 1) * 256)), i = (py * 256 + px) * 4;
+    return t.data[i] * 256 + t.data[i + 1] + t.data[i + 2] / 256 - 32768;
+  }
+  function showHud(ll) {
+    lastLL = ll;
+    hudC.textContent = dms(ll.lat, 'N', 'S') + '  ' + dms(ll.lng, 'E', 'W');
+    var h = heightAt(ll);
+    hudH.textContent = h === null || h < -50 ? '' : Math.round(h) + ' m n.p.m.';
+    hud.classList.add('on');
+  }
+
   function frame(now) {
     requestAnimationFrame(frame);
     if (document.hidden) return;
     var dt = Math.min(0.05, (now - (last || now)) / 1000);
     if (now - last < (PHONE ? 40 : 30)) return;        // ~25–33 fps is plenty for mist
     last = now;
+    lampStep(dt || 0.03);
     drawFog(now);
     drawSparks(now, dt || 0.03);
   }
@@ -357,6 +423,15 @@
       var dz = map.getZoom() - (z0 === null ? map.getZoom() : z0);
       if (performance.now() - auto > 2600 && Math.abs(dz) >= 0.45) play(dz > 0 ? 'zoomIn' : 'zoomOut', 500);
     });
+    hud = document.getElementById('hud'); hudC = document.getElementById('hud-c'); hudH = document.getElementById('hud-h');
+    if (!PHONE && window.matchMedia('(hover: hover)').matches) {
+      map.on('mousemove', function (e) {
+        lamp.tx = e.point.x; lamp.ty = e.point.y;
+        if (!lamp.on) { lamp.x = lamp.tx; lamp.y = lamp.ty; lamp.on = true; }
+        if (hud) showHud(e.lngLat);
+      });
+      map.getCanvas().addEventListener('mouseleave', function () { lamp.on = false; if (hud) hud.classList.remove('on'); });
+    }
     bindButtons();
     requestAnimationFrame(frame);
   }

@@ -9,7 +9,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="stylesheet" href="assets/style.css">
@@ -17,12 +17,13 @@
 <body>
 <div id="map" aria-label="Mapa Polski z miejscami" role="region"></div>
 <div class="vignette" aria-hidden="true"></div>
+<div class="hud" id="hud" aria-hidden="true"><span class="hud-c" id="hud-c"></span><span class="hud-h" id="hud-h"></span></div>
 
-<a class="brand-chip glass" href="#/" aria-label="Wycieczki Krajoznawcze, cała Polska">WYCIECZKI<br>KRAJOZNAWCZE</a>
+<a class="brand-chip glass" href="#/" aria-label="Fantastyczne wycieczki, cała Polska">FANTASTYCZNE WYCIECZKI</a>
 
 <aside id="panel" class="panel glass" data-sheet="1" aria-label="Panel nawigacji">
   <header class="panel-head">
-    <a class="brand" href="#/">WYCIECZKI<br>KRAJOZNAWCZE</a>
+    <a class="brand" href="#/"><span class="brand-t">FANTASTYCZNE WYCIECZKI</span></a>
     <div class="head-row">
       <div class="tabs" role="tablist">
         <button role="tab" class="tab" data-tab="woj" aria-selected="true">Województwa</button>
