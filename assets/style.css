@@ -67,8 +67,8 @@ a { color: inherit; }
 .panel-body.anim > * { animation: fadeUp .45s var(--ease) both; }
 .panel-foot { flex: none; padding-top: 12px; border-top: 1px solid var(--line); }
 
-.seg { display: flex; gap: 4px; padding: 4px; background: rgba(255, 255, 255, 0.07); border-radius: 12px; }
-.seg button { flex: 1; height: 36px; display: flex; align-items: center; justify-content: center; gap: 7px; border: 0; border-radius: 9px; background: none; font-size: 13px; white-space: nowrap; transition: background .25s var(--ease); }
+.seg { display: flex; gap: 2px; padding: 4px; background: rgba(255, 255, 255, 0.07); border-radius: 12px; }
+.seg button { flex: 1 1 auto; min-width: 0; padding: 0 7px; height: 36px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 9px; background: none; font-size: 12.5px; white-space: nowrap; transition: background .25s var(--ease); }
 .seg button[aria-pressed="true"] { background: rgba(255, 255, 255, 0.17); font-weight: 700; }
 .seg button[aria-pressed="false"]:hover { background: rgba(255, 255, 255, 0.08); }
 .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }

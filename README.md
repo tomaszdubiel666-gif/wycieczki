@@ -13,7 +13,7 @@ W trybie edycji:
 - dwuklik na nazwie miejsca w liście albo na tytule karty zmienia nazwę (na telefonie: ołówek w karcie);
 - dwuklik na nazwie kategorii w zakładce Kategorie zmienia nazwę kategorii;
 - w karcie: główna kategoria (decyduje o ikonie) z listy, dodatkowe kategorie dodajesz przyciskiem „Dodaj kategorię” i usuwasz krzyżykiem;
-- kliknięcie statusu przełącza odkryte / do odkrycia (data odkrycia ustawia się na bieżący miesiąc);
+- kliknięcie statusu przełącza odblokowane / nieodblokowane (w danych dalej `odkryte` / `do-odkrycia`) (data odkrycia ustawia się na bieżący miesiąc);
 - „Dodaj zdjęcia” wgrywa zdjęcia: przeglądarka zmniejsza je do 2000 px, zapisuje jako WebP z miniaturą i usuwa metadane, w tym GPS; krzyżyk na miniaturze usuwa zdjęcie (drugie kliknięcie potwierdza).
 
 Każda zmiana to osobny commit w repozytorium. Ty widzisz ją od razu, inni po około minucie, gdy GitHub Pages przebuduje stronę. W trybie edycji dane wczytują się prosto z repozytorium, więc odświeżenie strony nigdy nie pokaże starszej wersji.
@@ -55,7 +55,7 @@ Strona i repozytorium są publiczne, więc zdjęcia też. Jedno zdjęcie to oko�
 
 ## Jak działa mapa
 
-- Z daleka widać województwa z licznikami odkrytych miejsc.
+- Z daleka widać same granice Polski i województw (bez nazw i bez sąsiednich krajów); nazwa i licznik pokazują się w dymku po najechaniu. Obrys podświetla się na limonkowo, gdy w województwie coś jest odblokowane, a na czerwono, gdy nic. Zoom (scroll, +/−) działa wszędzie, od całej Polski po maksymalne przybliżenie; to, jak blisko otwiera się kraj i województwo, ustawiają `HOME_BOOST` i `REGION_BOOST` w `assets/app.js`.
 - Po wybraniu województwa mapa przybliża się do niego, a reszta kraju jest przygaszona. Przesuwać i oddalać można tylko w obrębie tego widoku. Kliknięcie sąsiedniego województwa, przy dowolnym przybliżeniu, przenosi na nie.
 - Granice województw na mapie pochodzą z `data/wojewodztwa-kontur.geojson`: to prawdziwe granice, w których tylko ostre załamania mają zaokrąglone narożniki (promień około 900 m). Odcinki proste zostają nietknięte, a wspólne granice sąsiadów są identyczne. Plik powstaje skryptem `python3 narzedzia/kontur.py` z `data/wojewodztwa.geojson`.
 - Miejsca, które z danego przybliżenia nachodziłyby na siebie, łączą się w kółko z liczbą. Przybliżenie albo kliknięcie kółka je rozdziela. Nazwy miejsc pokazują się tylko tam, gdzie mieszczą się bez zasłaniania innych ikon i nazw (próbują po prawej, lewej, nad i pod ikoną). Nazwę zawsze widać po najechaniu na miejsce i po jego wybraniu.
@@ -76,7 +76,7 @@ python3 narzedzia/trasy.py swietokrzyskie-latest.osm.pbf
 
 ## Klimat
 
-`assets/klimat.js`: mgła wojny (gęsta nad nieodkrytym, znika nad województwami z odkrytymi miejscami i przy przybliżeniu), mgiełka od dołu, winieta, iskry nad odkrytymi miejscami i dźwięki syntezowane w przeglądarce (Web Audio, bez plików): dzwon przy otwarciu karty, powiew przy przelocie i zoomie, gong przy oznaczeniu „odkryte”, cichy dron w tle. Dwa przyciski obok „Cała Polska” włączają i wyłączają efekty i dron; wybór zapamiętuje przeglądarka. Ruch wyłącza się przy ustawieniu „ogranicz animacje”.
+`assets/klimat.js`: mgła wojny (gęsta nad nieodkrytym, znika nad województwami z odkrytymi miejscami i przy przybliżeniu), mgiełka od dołu, winieta, iskry nad odkrytymi miejscami i dźwięki syntezowane w przeglądarce (Web Audio, bez plików): dzwon z krótkim rozbłyskiem przy otwarciu odblokowanej karty, ciężki zamknięty zatrzask przy nieodblokowanej, powiew przy przelocie i zoomie, gong przy oznaczeniu „odkryte”, cichy dron w tle. Dwa przyciski obok „Cała Polska” włączają i wyłączają efekty i dron; wybór zapamiętuje przeglądarka. Ruch wyłącza się przy ustawieniu „ogranicz animacje”.
 
 ## Z czego to jest zrobione
 

@@ -3,6 +3,8 @@
   'use strict';
 
   var LIME = '#C8F53A';
+  var EMBER = '#E5483A';                 // locked: nothing unlocked there yet
+  var STAN_COL = ['case', ['==', ['get', 'stan'], 'odkryte'], LIME, EMBER];
   var INK = '#14181A';
   var POLAND = [[14.07, 48.98], [24.16, 54.86]];
   var WORLD = [[3, 42], [36, 61]];
@@ -202,6 +204,21 @@
 
   /* ---------------- map style ---------------- */
 
+  /* Poland as one coarse shape: names of towns and cities outside it are not drawn */
+  var plShape = null;
+  function inPoland() {
+    if (!plShape) {
+      var polys = [];
+      S.woj.features.forEach(function (f) {
+        polysOf(f.geometry).forEach(function (poly) {
+          var ring = poly[0].filter(function (c, i, a) { return i % 6 === 0 || i === a.length - 1; });
+          if (ring.length > 3) polys.push([ring]);
+        });
+      });
+      plShape = { type: 'MultiPolygon', coordinates: polys };
+    }
+    return ['within', plShape];
+  }
   function nameExpr() { return ['coalesce', ['get', 'name:pl'], ['get', 'name']]; }
   function pinFilter(exclude) { return ['all', ['!', ['has', 'point_count']], ['!', ['in', ['get', 'id'], ['literal', exclude]]]]; }
 
@@ -249,9 +266,6 @@
         { id: 'roads-minor', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 11,
           filter: ['in', ['get', 'class'], ['literal', ['tertiary', 'minor']]],
           paint: { 'line-color': '#2A3438', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.4, 15, 2] } },
-        { id: 'country-line', type: 'line', source: 'omt', 'source-layer': 'boundary',
-          filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]],
-          paint: { 'line-color': '#3F4B50', 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.6, 10, 1.4] } },
         { id: 'woj-line', type: 'line', source: 'woj', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: {
           'line-color': ['case', ['==', ['get', 'stan'], 'odkryte'], '#6F8F36', '#46545A'],
           'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.8, 9, 1.3] } },
@@ -264,45 +278,36 @@
           layout: { 'text-field': nameExpr(), 'text-font': ['Noto Sans Italic'], 'text-size': 12 },
           paint: { 'text-color': '#7FA9B8', 'text-halo-color': '#0E1517', 'text-halo-width': 1 } },
         { id: 'village', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 11,
-          filter: ['in', ['get', 'class'], ['literal', ['village', 'hamlet']]],
+          filter: ['all', ['in', ['get', 'class'], ['literal', ['village', 'hamlet']]], inPoland()],
           layout: { 'text-field': nameExpr(), 'text-font': ['Noto Sans Regular'], 'text-size': 11 },
           paint: { 'text-color': '#86918F', 'text-halo-color': '#0E1517', 'text-halo-width': 1 } },
         { id: 'town', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 8.5,
-          filter: ['==', ['get', 'class'], 'town'],
+          filter: ['all', ['==', ['get', 'class'], 'town'], inPoland()],
           layout: { 'text-field': nameExpr(), 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9, 11, 13, 14] },
           paint: { 'text-color': '#9AA5A3', 'text-halo-color': '#0E1517', 'text-halo-width': 1.2 } },
         { id: 'city', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 7.5,
-          filter: ['all', ['==', ['get', 'class'], 'city'], ['>', ['to-number', ['get', 'capital'], 99], 4]],
+          filter: ['all', ['all', ['==', ['get', 'class'], 'city'], ['>', ['to-number', ['get', 'capital'], 99], 4]], inPoland()],
           layout: { 'text-field': ['upcase', nameExpr()], 'text-font': ['Noto Sans Regular'], 'text-letter-spacing': 0.12,
             'text-size': ['interpolate', ['linear'], ['zoom'], 7.5, 10.5, 10, 13] },
           paint: { 'text-color': '#B2BBB9', 'text-halo-color': '#0E1517', 'text-halo-width': 1.4 } },
         { id: 'city-major', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 5.5,
-          filter: ['all', ['==', ['get', 'class'], 'city'], ['<=', ['to-number', ['get', 'capital'], 99], 4]],
+          filter: ['all', ['all', ['==', ['get', 'class'], 'city'], ['<=', ['to-number', ['get', 'capital'], 99], 4]], inPoland()],
           layout: { 'text-field': ['upcase', nameExpr()], 'text-font': ['Noto Sans Regular'], 'text-letter-spacing': 0.12,
             'text-size': ['interpolate', ['linear'], ['zoom'], 5.5, 10, 10, 13.5] },
           paint: { 'text-color': '#C3CBC9', 'text-halo-color': '#0E1517', 'text-halo-width': 1.4 } },
-        { id: 'country', type: 'symbol', source: 'omt', 'source-layer': 'place', maxzoom: 8,
-          filter: ['all', ['==', ['get', 'class'], 'country'], ['!=', ['get', 'iso_a2'], 'PL']],
-          layout: { 'text-field': ['upcase', nameExpr()], 'text-font': ['Noto Sans Regular'], 'text-size': 13, 'text-letter-spacing': 0.35 },
-          paint: { 'text-color': '#66737A', 'text-halo-color': '#080D0E', 'text-halo-width': 1 } },
         { id: 'mask', type: 'fill', source: 'mask', paint: { 'fill-color': '#081013', 'fill-opacity': 0.58 } },
         { id: 'kontur-hover', type: 'line', source: 'woj', filter: ['==', ['get', 'slug'], ''],
           layout: { 'line-join': 'round', 'line-cap': 'round' },
-          paint: { 'line-color': '#E8EEEC', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1.2, 10, 2], 'line-opacity': 0.75 } },
+          paint: { 'line-color': STAN_COL, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1.4, 10, 2.2], 'line-opacity': 0.9 } },
+        { id: 'kontur-hover-glow', type: 'line', source: 'woj', filter: ['==', ['get', 'slug'], ''],
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: { 'line-color': STAN_COL, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 5, 10, 12], 'line-blur': ['interpolate', ['linear'], ['zoom'], 5, 4, 10, 9], 'line-opacity': 0.22 } },
         { id: 'kontur-glow', type: 'line', source: 'woj', filter: ['==', ['get', 'slug'], ''],
           layout: { 'line-join': 'round', 'line-cap': 'round' },
-          paint: { 'line-color': LIME, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 6, 10, 14], 'line-blur': ['interpolate', ['linear'], ['zoom'], 5, 5, 10, 10], 'line-opacity': 0.3 } },
+          paint: { 'line-color': STAN_COL, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 6, 10, 14], 'line-blur': ['interpolate', ['linear'], ['zoom'], 5, 5, 10, 10], 'line-opacity': 0.3 } },
         { id: 'kontur-sel', type: 'line', source: 'woj', filter: ['==', ['get', 'slug'], ''],
           layout: { 'line-join': 'round', 'line-cap': 'round' },
-          paint: { 'line-color': LIME, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1.8, 10, 2.8] } },
-        { id: 'woj-label', type: 'symbol', source: 'wojLabels', maxzoom: 7.6,
-          layout: {
-            'text-field': ['format', ['get', 'etykieta'], { 'font-scale': 1 }, '\n', {}, ['get', 'licznik'], { 'font-scale': 1.05, 'text-color': LIME }],
-            'text-font': ['Noto Sans Regular'], 'text-size': 10.5, 'text-letter-spacing': 0.16, 'text-max-width': 30,
-            'symbol-sort-key': ['match', ['get', 'stan'], 'odkryte', 0, 'miejsca', 1, 2],
-            'text-anchor': ['match', ['get', 'stan'], 'puste', 'center', 'top'] },
-          paint: { 'text-color': ['match', ['get', 'stan'], 'puste', '#6E7B80', '#DCE2E0'], 'text-halo-color': '#080D0E', 'text-halo-width': 1.2,
-            'text-opacity': ['interpolate', ['linear'], ['zoom'], 7, 1, 7.6, 0] } },
+          paint: { 'line-color': STAN_COL, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1.8, 10, 2.8] } },
         // selected: walking approach (dashed) or the whole route (bright), with the car start
         { id: 'walk-casing', type: 'line', source: 'walk', filter: ['==', ['geometry-type'], 'LineString'],
           layout: { 'line-join': 'round', 'line-cap': 'round' },
@@ -403,6 +408,7 @@
 
     map.on('load', function () {
       S.ready = true;
+      setLimits();
       var attrib = document.querySelector('.maplibregl-ctrl-attrib');
       if (attrib) attrib.classList.remove('maplibregl-compact-show');
       var el = document.createElement('div');
@@ -429,7 +435,7 @@
       if (slug === currentRegion()) slug = null;
       setHoverWoj(slug);
       map.getCanvas().style.cursor = slug ? 'pointer' : '';
-      if (slug && currentRegion() && !PHONE.matches) showRegionTip(slug, e.point); else hideTip();
+      if (slug && !PHONE.matches) showRegionTip(slug, e.point); else hideTip();
     });
     map.getCanvas().addEventListener('mouseleave', function () { setHot(null); setHoverWoj(null); hideTip(); });
     map.on('click', function (e) {
@@ -445,7 +451,7 @@
       var w = map.queryRenderedFeatures(e.point, { layers: ['woj-fill'] });
       if (w.length && w[0].properties.slug !== currentRegion()) go('#/woj/' + w[0].properties.slug);
     });
-    window.addEventListener('resize', function () { if (S.ready) lockToRegion(currentRegion()); });
+    window.addEventListener('resize', function () { if (S.ready) setLimits(); });
   }
 
   function hitPlace(pt) {
@@ -469,19 +475,28 @@
     return null;
   }
 
-  /* Bounds of the whole-voivodeship view: the most you can zoom out or pan while inside one. */
-  function regionViewBounds(slug) {
-    var cam = map.cameraForBounds(S.wojBySlug[slug].bbox, { padding: padding(false), maxZoom: 9 });
-    if (!cam) return WORLD;
-    var ws = 512 * Math.pow(2, cam.zoom);
+  /* How close the country and a voivodeship open, compared with just fitting them on screen (+1 = twice as close). */
+  var HOME_BOOST = 0.3, REGION_BOOST = 0.4;
+  function frameOf(bbox, boost, maxZoom) {
+    var cam = map.cameraForBounds(bbox, { padding: padding(false) });
+    var z = cam ? cam.zoom + boost : 6;
+    return { center: [(bbox[0][0] + bbox[1][0]) / 2, (bbox[0][1] + bbox[1][1]) / 2], zoom: Math.min(z, maxZoom || 20), padding: padding(false) };
+  }
+  /* Zoom and pan are free everywhere, from the whole country down to the closest zoom: the limit is just Poland fitted on screen. */
+  function setLimits() {
+    var cam = map.cameraForBounds(POLAND, { padding: padding(false) });
+    if (!cam) return;
+    var z = cam.zoom - 0.15;
+    map.setMaxBounds(null);
+    map.setMinZoom(z);
+    var ws = 512 * Math.pow(2, z);
     var c = maplibregl.MercatorCoordinate.fromLngLat(cam.center);
     var el = map.getContainer();
-    var dx = el.clientWidth / 2 / ws * 1.03, dy = el.clientHeight / 2 / ws * 1.03;
+    var dx = el.clientWidth / 2 / ws * 1.04, dy = el.clientHeight / 2 / ws * 1.04;
     var sw = new maplibregl.MercatorCoordinate(c.x - dx, c.y + dy).toLngLat();
     var ne = new maplibregl.MercatorCoordinate(c.x + dx, c.y - dy).toLngLat();
-    return [[sw.lng, sw.lat], [ne.lng, ne.lat]];
+    map.setMaxBounds([[sw.lng, sw.lat], [ne.lng, ne.lat]]);
   }
-  function lockToRegion(slug) { map.setMaxBounds(slug ? regionViewBounds(slug) : WORLD); }
 
   function maskFor(slug) {
     var g = S.wojBySlug[slug] && S.wojBySlug[slug].geom;
@@ -502,6 +517,7 @@
     S.hoverWoj = slug;
     if (slug) map.setFeatureState({ source: 'woj', id: slug }, { hover: true });
     map.setFilter('kontur-hover', ['==', ['get', 'slug'], slug || '']);
+    map.setFilter('kontur-hover-glow', ['==', ['get', 'slug'], slug || '']);
   }
   function setSelWoj(slug) {
     if (!S.ready || S.selWoj === slug) return;
@@ -565,7 +581,7 @@
   }
   function showRegionTip(slug, pt) {
     var w = S.wojBySlug[slug], r = map.getContainer().getBoundingClientRect();
-    tip.innerHTML = '<strong>' + esc(w.nazwa) + ' →</strong>' + (w.total ? w.found + ' / ' + w.total + ' odkrytych' : 'Kliknij, żeby przejść');
+    tip.innerHTML = '<strong>' + esc(w.nazwa) + ' →</strong>' + (w.total ? w.found + ' / ' + w.total + ' odblokowanych' : 'Kliknij, żeby przejść');
     tip.hidden = false;
     placeTip(r.left + pt.x + 60, r.top + pt.y);
   }
@@ -600,7 +616,7 @@
     var r = S.route;
     if (!first) {
       var pp = prev && prev.name === 'place' && S.byId[prev.id];
-      if (r.name === 'place') snd('open');
+      if (r.name === 'place') snd(S.byId[r.id].status === 'odkryte' || S.byId[r.id]._route ? 'open' : 'locked');
       else if (r.name === 'woj' && pp && pp._woj === r.slug) snd('close');
       else if (!(prev && prev.name === r.name && prev.slug === r.slug)) snd('region');
     }
@@ -615,18 +631,14 @@
     if (place && !place._route) selMarker.setLngLat(place._lngLat).addTo(map); else selMarker.remove();
     var region = currentRegion();
     setSelWoj(region);
-    var token = ++S.moveToken, instant = first || REDUCED;
+    var instant = first || REDUCED;
     map.stop();
-    map.setMaxBounds(WORLD);
-    var lock = function () { if (token === S.moveToken) lockToRegion(region); };
-    if (r.name === 'home') {
-      map.fitBounds(POLAND, { padding: padding(false), duration: instant ? 0 : 1600 });
+    if (r.name === 'home' || r.name === 'woj') {
+      var fr = r.name === 'home' ? frameOf(POLAND, HOME_BOOST) : frameOf(S.wojBySlug[r.slug].bbox, REGION_BOOST, 11);
+      if (instant) map.jumpTo(fr); else map.flyTo(Object.assign(fr, { duration: r.name === 'home' ? 1600 : 1800, curve: 1.3, essential: true }));
       return;
     }
-    if (!instant) map.once('moveend', lock);
-    if (r.name === 'woj') {
-      map.fitBounds(S.wojBySlug[r.slug].bbox, { padding: padding(false), duration: instant ? 0 : 1800, maxZoom: 9 });
-    } else if (place) {
+    if (place) {
       var wk = walkOf(place), line = place._route ? place.linia : wk ? wk.linia.concat([place._lngLat]) : null;
       if (line) {
         map.fitBounds(lineBounds(line), { padding: padding(true), maxZoom: place._route ? 13 : 14.5, duration: instant ? 0 : 1900, essential: true });
@@ -636,7 +648,6 @@
         else map.flyTo(Object.assign(opts, { duration: 1900, curve: 1.5, essential: true }));
       }
     }
-    if (instant) lock();
   }
 
   /* ---------------- panel ---------------- */
@@ -675,7 +686,7 @@
     var list = placesIn(slug).filter(visible);
     var h = '<a class="back" href="#/">← Polska</a>' +
       '<div class="region-head"><h2>' + esc(w.nazwa) + '</h2>' +
-      (w.total ? '<p>' + w.found + ' odkrytych z ' + w.total + ' miejsc</p>' : '') + '</div>';
+      (w.total ? '<p>' + w.found + ' odblokowanych z ' + w.total + ' miejsc</p>' : '') + '</div>';
     if (!w.total) h += '<p class="empty-note">Tu jeszcze nic nie ma. To województwo czeka na swoją wyprawę.</p>';
     else if (!list.length) h += '<p class="empty-note">Żadne miejsce nie pasuje do wybranych filtrów.</p>';
     h += list.map(function (p) { return placeRow(p, p.id === activeId); }).join('');
@@ -923,9 +934,9 @@
     }
     var sib = siblings(p);
     var dir = navURL(p._route ? p.start : p.wsp);
-    var statusText = on ? 'ODKRYTE' + (p.odkryte ? ' · ' + esc(p.odkryte) : '') : 'DO ODKRYCIA';
+    var statusText = on ? 'ODBLOKOWANE' + (p.odkryte ? ' · ' + esc(p.odkryte) : '') : 'NIEODBLOKOWANE';
     var status = ed
-      ? '<button class="status ' + (on ? 'on' : 'off') + ' editable" data-act="status" title="Kliknij, żeby zmienić">' + statusText + '<span class="status-alt">' + (on ? '→ do odkrycia' : '→ odkryte') + '</span></button>'
+      ? '<button class="status ' + (on ? 'on' : 'off') + ' editable" data-act="status" title="Kliknij, żeby zmienić">' + statusText + '<span class="status-alt">' + (on ? '→ nieodblokowane' : '→ odblokowane') + '</span></button>'
       : '<span class="status ' + (on ? 'on' : 'off') + '">' + statusText + '</span>';
     var title = '<h1' + (ed ? ' data-rename="' + esc(p.id) + '" title="Dwuklik zmienia nazwę"' : '') + '>' + esc(p.nazwa) + '</h1>';
     return '<div class="' + (inline ? 'card-inline' : 'card-content') + '" data-pid="' + esc(p.id) + '">' +
@@ -1532,7 +1543,7 @@
         var toOn = p.status !== 'odkryte', when = monthNow();
         snd(toOn ? 'discover' : 'close');
         editPlace(id, function (q) { q.status = toOn ? 'odkryte' : 'do-odkrycia'; q.odkryte = toOn ? when : null; },
-          (toOn ? 'Odkryte: ' : 'Do odkrycia: ') + p.nazwa);
+          (toOn ? 'Odblokowane: ' : 'Nieodblokowane: ') + p.nazwa);
       } else if (act === 'del-place') {
         deletePlace(id);
       } else if (act === 'rename') {

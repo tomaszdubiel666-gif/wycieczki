@@ -5,7 +5,7 @@
 
   var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var PHONE = window.matchMedia('(max-width: 760px)').matches;
-  var RES = PHONE ? 0.33 : 0.5;            // fog is soft anyway: draw it at a fraction of the screen
+  var RES = PHONE ? 0.4 : 0.6;            // fog is soft anyway: draw it at a fraction of the screen
   var map, S;
 
   function stored(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v === '1'; } catch (e) { return d; } }
@@ -13,21 +13,32 @@
 
   /* ---------------- fog texture: soft tileable clouds ---------------- */
 
+  /* Built in floating point and rounded to pixels only once: stacking many faint canvas gradients
+     rounds every layer to whole steps, which showed up as a blotchy, rastered pattern in the fog. */
   function cloudTexture(size, blobs, seed) {
     var c = document.createElement('canvas');
     c.width = c.height = size;
-    var g = c.getContext('2d'), r = seed;
+    var g = c.getContext('2d'), r = seed, acc = new Float32Array(size * size);
     function rnd() { r = (r * 16807) % 2147483647; return r / 2147483647; }
     for (var i = 0; i < blobs; i++) {
-      var x = rnd() * size, y = rnd() * size, rad = size * (0.12 + rnd() * 0.24), a = 0.015 + rnd() * 0.03;
-      for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) {   // wrap around: the texture tiles seamlessly
-        var gr = g.createRadialGradient(x + dx * size, y + dy * size, 0, x + dx * size, y + dy * size, rad);
-        gr.addColorStop(0, 'rgba(190,205,200,' + a + ')');
-        gr.addColorStop(1, 'rgba(190,205,200,0)');
-        g.fillStyle = gr;
-        g.fillRect(x + dx * size - rad, y + dy * size - rad, rad * 2, rad * 2);
+      var bx = rnd() * size, by = rnd() * size, rad = size * (0.12 + rnd() * 0.24), a = 0.015 + rnd() * 0.03;
+      var x0 = Math.floor(bx - rad), x1 = Math.ceil(bx + rad), y0 = Math.floor(by - rad), y1 = Math.ceil(by + rad);
+      for (var y = y0; y <= y1; y++) {
+        var py = ((y % size) + size) % size, dy = (y - by) / rad;
+        for (var x = x0; x <= x1; x++) {
+          var dx = (x - bx) / rad, d = dx * dx + dy * dy;
+          if (d >= 1) continue;
+          var k = 1 - Math.sqrt(d);                       // same falloff as the old radial gradient, then eased
+          acc[py * size + (((x % size) + size) % size)] += a * k * k * (3 - 2 * k);
+        }
       }
     }
+    var img = g.createImageData(size, size), d8 = img.data;
+    for (var j = 0; j < acc.length; j++) {
+      d8[j * 4] = 190; d8[j * 4 + 1] = 205; d8[j * 4 + 2] = 200;
+      d8[j * 4 + 3] = Math.max(0, Math.min(255, Math.round(acc[j] * 255 + rnd() - rnd())));   // a whisper of random grain hides banding
+    }
+    g.putImageData(img, 0, 0);
     return c;
   }
 
@@ -224,15 +235,29 @@
 
   var SOUNDS = {
     // opening a place: a low stone bell, struck once
+    // opening an unlocked place: the low stone bell, then a short rising shimmer
     open: function (t) {
       [[98, 0.07, 3.2], [196.5, 0.03, 2.2], [270.6, 0.022, 1.8], [529, 0.008, 1.1]].forEach(function (p) { tone(p[0], t, p[1], 0.006, p[2]); });
       noise(t, 0.18, 0.05, 900, 300, 1.2);
+      [587.3, 784, 1174.7, 1568].forEach(function (f, i) { tone(f, t + 0.06 + i * 0.055, 0.011 - i * 0.0015, 0.004, 0.9 - i * 0.12); });
     },
     // flying to a region: a slow breath of wind and a deep swell
     region: function (t) {
       noise(t, 1.9, 0.045, 180, 1100, 0.7);
       tone(55, t, 0.06, 0.6, 1.8);
       tone(82.4, t + 0.1, 0.025, 0.7, 1.6);
+    },
+    // opening a place that is still locked: a heavy latch that won't give, and a low, closed thud
+    locked: function (t) {
+      noise(t, 0.09, 0.09, 520, 160, 1.4);
+      tone(61.7, t, 0.09, 0.004, 0.42, 'sine');
+      tone(92.5, t, 0.03, 0.004, 0.25, 'triangle');
+      [0, 0.075].forEach(function (d, i) {                // two short rattles of iron
+        noise(t + 0.03 + d, 0.05, 0.035 - i * 0.012, 3400, 2200, 6);
+        tone(1244 - i * 60, t + 0.03 + d, 0.006, 0.001, 0.09, 'square');
+      });
+      tone(233.1, t + 0.05, 0.012, 0.004, 0.32, 'triangle');   // a dissonant pair: "no"
+      tone(246.9, t + 0.05, 0.012, 0.004, 0.32, 'triangle');
     },
     zoomIn: function (t) { noise(t, 0.55, 0.018, 300, 1500, 0.9); },
     zoomOut: function (t) { noise(t, 0.6, 0.018, 1400, 260, 0.9); },
