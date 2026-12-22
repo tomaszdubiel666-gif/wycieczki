@@ -8,7 +8,7 @@
   {
    "id": "gory",
    "nazwa": "Szczyty górskie",
-   "ikona": "szczyt"
+   "ikona": "jaskinia"
   },
   {
    "id": "trasy",
@@ -57,11 +57,6 @@
   }
  ],
  "typy": {
-  "szczyt": {
-   "nazwa": "Szczyt",
-   "grupa": "gory",
-   "d": "M1.5 13.5L6 4.5l2.2 3.6L10.5 5l4 8.5Z"
-  },
   "jaskinia": {
    "nazwa": "Jaskinia",
    "grupa": "przyroda",

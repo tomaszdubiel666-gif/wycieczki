@@ -8,7 +8,7 @@
     50.89153,
     20.89668
    ],
-   "typ": "szczyt",
+   "typ": "jaskinia",
    "dodatkowe": [],
    "status": "odkryte",
    "odkryte": "XI 2026",
@@ -770,7 +770,7 @@
     50.833712,
     21.197658
    ],
-   "typ": "szczyt",
+   "typ": "jaskinia",
    "dodatkowe": [
     "kapliczka",
     "legenda"
@@ -1072,10 +1072,8 @@
     50.998228,
     20.874771
    ],
-   "typ": "szczyt",
-   "dodatkowe": [
-    "jaskinia"
-   ],
+   "typ": "jaskinia",
+   "dodatkowe": [],
    "status": "do-odkrycia",
    "odkryte": null,
    "opis": "Skałki na szczycie i jaskinia „Ponurego”, obok mauzoleum w Michniowie.",
