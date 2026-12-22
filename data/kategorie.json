@@ -171,6 +171,11 @@
    "nazwa": "Szczyty górskie",
    "grupa": "przyroda",
    "d": "M1.5 13.5L5.5 6l2.6 4.2L10.5 7l4 6.5Z M3.5 6V2.5h3l-1 1 1 1h-3"
+  },
+  "klasztor": {
+   "nazwa": "Klasztor",
+   "grupa": "sakralne",
+   "d": "M8 1.5v4M6.5 3h3M3.5 13.5V8.5L8 5.5l4.5 3v5ZM6.8 13.5v-2.5a1.2 1.2 0 0 1 2.4 0v2.5"
   }
  }
 }
