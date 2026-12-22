@@ -8,8 +8,11 @@
     50.89153,
     20.89668
    ],
-   "typ": "jaskinia",
-   "dodatkowe": [],
+   "typ": "szczyty-gorskie",
+   "dodatkowe": [
+    "skaly",
+    "legenda"
+   ],
    "status": "odkryte",
    "odkryte": "XI 2026",
    "opis": "Najwyższy szczyt Gór Świętokrzyskich. Jodłowa puszcza i gołoborze tuż pod wierzchołkiem.",
@@ -25,9 +28,11 @@
     50.8591,
     21.0524
    ],
-   "typ": "kosciol",
+   "typ": "klasztor",
    "dodatkowe": [
-    "legenda"
+    "legenda",
+    "szczyty-gorskie",
+    "stanowisko"
    ],
    "status": "odkryte",
    "odkryte": "XI 2026",
@@ -62,7 +67,9 @@
     20.66257
    ],
    "typ": "skaly",
-   "dodatkowe": [],
+   "dodatkowe": [
+    "kopalnia"
+   ],
    "status": "odkryte",
    "odkryte": "XI 2026",
    "opis": "Stara glinianka z tropami dinozaurów sprzed ok. 200 mln lat, oglądana z drewnianych kładek.",
@@ -98,7 +105,9 @@
     20.65
    ],
    "typ": "drzewo",
-   "dodatkowe": [],
+   "dodatkowe": [
+    "legenda"
+   ],
    "status": "odkryte",
    "odkryte": "XI 2026",
    "opis": "Najsłynniejsze drzewo w Polsce, ok. 700 lat. Legendy sadzają pod nim Kazimierza Wielkiego, Jagiełłę i Sobieskiego.",
@@ -152,7 +161,9 @@
     20.46
    ],
    "typ": "zamek",
-   "dodatkowe": [],
+   "dodatkowe": [
+    "legenda"
+   ],
    "status": "odkryte",
    "odkryte": "XI 2026",
    "opis": "Królewski zamek na wapiennym wzgórzu z wieżą widokową na całą okolicę.",
@@ -187,7 +198,8 @@
    ],
    "typ": "muzeum",
    "dodatkowe": [
-    "drewniana"
+    "drewniana",
+    "wiatrak"
    ],
    "status": "odkryte",
    "odkryte": "XII 2026",
@@ -206,7 +218,8 @@
    ],
    "typ": "jaskinia",
    "dodatkowe": [
-    "legenda"
+    "legenda",
+    "wawozy"
    ],
    "status": "do-odkrycia",
    "odkryte": null,
@@ -224,7 +237,9 @@
     20.80428
    ],
    "typ": "dom",
-   "dodatkowe": [],
+   "dodatkowe": [
+    "muzeum"
+   ],
    "status": "do-odkrycia",
    "odkryte": null,
    "opis": "Odtworzony dworek z dzieciństwa pisarza i nowoczesne centrum z wystawą.",
@@ -241,7 +256,10 @@
     21.49082
    ],
    "typ": "kopalnia",
-   "dodatkowe": [],
+   "dodatkowe": [
+    "stanowisko",
+    "muzeum"
+   ],
    "status": "odkryte",
    "odkryte": "XII 2026",
    "opis": "Neolityczne kopalnie krzemienia pasiastego sprzed ok. 5 tys. lat, na liście UNESCO. Zejście pod ziemię z przewodnikiem.",
@@ -295,7 +313,8 @@
    ],
    "typ": "starowka",
    "dodatkowe": [
-    "skaly"
+    "zamek",
+    "kosciol"
    ],
    "status": "do-odkrycia",
    "odkryte": null,
@@ -313,7 +332,10 @@
     20.6735
    ],
    "typ": "kosciol",
-   "dodatkowe": [],
+   "dodatkowe": [
+    "stanowisko",
+    "muzeum"
+   ],
    "status": "do-odkrycia",
    "odkryte": null,
    "opis": "Pod kolegiatą Kazimierza Wielkiego romańska posadzka z ok. 1170 roku z modlącymi się postaciami.",
@@ -403,8 +425,10 @@
     51.074356,
     21.013327
    ],
-   "typ": "kosciol",
-   "dodatkowe": [],
+   "typ": "opactwo",
+   "dodatkowe": [
+    "muzeum"
+   ],
    "status": "odkryte",
    "odkryte": "XII 2026",
    "opis": "Romańskie opactwo cystersów z XIII wieku z kamiennym kapitularzem w pasy.",
@@ -420,7 +444,7 @@
     50.52028,
     21.24194
    ],
-   "typ": "kosciol",
+   "typ": "klasztor",
    "dodatkowe": [],
    "status": "odkryte",
    "odkryte": "XII 2026",
@@ -473,7 +497,8 @@
    ],
    "typ": "legenda",
    "dodatkowe": [
-    "kapliczka"
+    "kapliczka",
+    "kregi"
    ],
    "status": "odkryte",
    "odkryte": "XII 2026",
@@ -491,7 +516,9 @@
     20.869931
    ],
    "typ": "kopalnia",
-   "dodatkowe": [],
+   "dodatkowe": [
+    "woda"
+   ],
    "status": "do-odkrycia",
    "odkryte": null,
    "opis": "Dawny kamieniołom piaskowca Gębura. Na ścianie okrągłe „oczy”, ślady po otworach strzałowych.",
@@ -524,7 +551,7 @@
     50.67672,
     21.74174
    ],
-   "typ": "skaly",
+   "typ": "wawozy",
    "dodatkowe": [
     "legenda"
    ],
@@ -651,7 +678,8 @@
    ],
    "typ": "ruina",
    "dodatkowe": [
-    "legenda"
+    "legenda",
+    "grodzisko"
    ],
    "status": "do-odkrycia",
    "odkryte": null,
@@ -703,7 +731,9 @@
     21.453331
    ],
    "typ": "ruina",
-   "dodatkowe": [],
+   "dodatkowe": [
+    "kosciol"
+   ],
    "status": "do-odkrycia",
    "odkryte": null,
    "opis": "Ruina średniowiecznej wieży rycerskiej na skalnym cyplu nad Opatówką.",
@@ -737,7 +767,9 @@
     21.426617
    ],
    "typ": "cmentarz",
-   "dodatkowe": [],
+   "dodatkowe": [
+    "kosciol"
+   ],
    "status": "do-odkrycia",
    "odkryte": null,
    "opis": "XIX-wieczny cmentarz przy kościele, kamienne nagrobki od 1827.",
@@ -770,10 +802,11 @@
     50.833712,
     21.197658
    ],
-   "typ": "jaskinia",
+   "typ": "szczyty-gorskie",
    "dodatkowe": [
     "kapliczka",
-    "legenda"
+    "legenda",
+    "woda"
    ],
    "status": "do-odkrycia",
    "odkryte": null,
@@ -809,7 +842,8 @@
    ],
    "typ": "zamek",
    "dodatkowe": [
-    "starowka"
+    "starowka",
+    "synagoga"
    ],
    "status": "do-odkrycia",
    "odkryte": null,
@@ -845,7 +879,8 @@
    ],
    "typ": "skaly",
    "dodatkowe": [
-    "jaskinia"
+    "jaskinia",
+    "wawozy"
    ],
    "status": "do-odkrycia",
    "odkryte": null,
@@ -914,7 +949,9 @@
     20.4547
    ],
    "typ": "skaly",
-   "dodatkowe": [],
+   "dodatkowe": [
+    "szczyty-gorskie"
+   ],
    "status": "do-odkrycia",
    "odkryte": null,
    "opis": "Wapienna grań z dawnymi łomami marmuru i widokiem na zamek.",
@@ -950,7 +987,9 @@
     20.358817
    ],
    "typ": "kopalnia",
-   "dodatkowe": [],
+   "dodatkowe": [
+    "szczyty-gorskie"
+   ],
    "status": "do-odkrycia",
    "odkryte": null,
    "opis": "Skalisty grzbiet z dawną kopalnią miedzi i najlepszym widokiem w okolicy Chęcin.",
@@ -1002,7 +1041,7 @@
     50.867717,
     20.588683
    ],
-   "typ": "kosciol",
+   "typ": "klasztor",
    "dodatkowe": [],
    "status": "do-odkrycia",
    "odkryte": null,
@@ -1039,7 +1078,9 @@
     20.473183
    ],
    "typ": "dom",
-   "dodatkowe": [],
+   "dodatkowe": [
+    "muzeum"
+   ],
    "status": "do-odkrycia",
    "odkryte": null,
    "opis": "Pałacyk podarowany pisarzowi przez naród w 1900, z oryginalnymi wnętrzami.",
@@ -1055,8 +1096,10 @@
     50.998228,
     20.874771
    ],
-   "typ": "jaskinia",
-   "dodatkowe": [],
+   "typ": "szczyty-gorskie",
+   "dodatkowe": [
+    "jaskinia"
+   ],
    "status": "do-odkrycia",
    "odkryte": null,
    "opis": "Skałki na szczycie i jaskinia „Ponurego”, obok mauzoleum w Michniowie.",
@@ -1167,7 +1210,8 @@
    ],
    "typ": "muzeum",
    "dodatkowe": [
-    "piec"
+    "piec",
+    "stanowisko"
    ],
    "status": "do-odkrycia",
    "odkryte": null,
