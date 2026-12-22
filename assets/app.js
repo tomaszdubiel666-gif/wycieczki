@@ -2,11 +2,13 @@
 (function () {
   'use strict';
 
-  var LIME = '#C8F53A';
-  var EMBER = '#E5483A';
-  var BG = '#080D0E';                 // locked: nothing unlocked there yet
+  var LIME = '#5BE38C';                  // unlocked (the name stays from the lime days)
+  var ACC = '#F2F2EF';
+  var GLOW_IN = -1;                      // which side of a ring is inside, for the inner glow                   // interface accent: routes, the P, selection
+  var EMBER = '#F0473C';                 // locked
+  var BG = '#0B0B0C';                 // locked: nothing unlocked there yet
   var STAN_COL = ['case', ['==', ['get', 'stan'], 'odkryte'], LIME, EMBER];
-  var INK = '#14181A';
+  var INK = '#0B0B0C';
   var POLAND = [[14.07, 48.98], [24.16, 54.86]];
   var WORLD = [[3, 42], [36, 61]];
   var TILES = 'https://tiles.openfreemap.org/planet';
@@ -225,7 +227,7 @@
     var fs = [];
     S.woj.features.forEach(function (f) {
       polysOf(f.geometry).forEach(function (poly) {
-        fs.push({ type: 'Feature', properties: { slug: f.properties.slug }, geometry: { type: 'LineString', coordinates: poly[0] } });
+        fs.push({ type: 'Feature', properties: { slug: f.properties.slug, dir: ringArea(poly[0]) > 0 ? 1 : -1 }, geometry: { type: 'LineString', coordinates: poly[0] } });
       });
     });
     return { type: 'FeatureCollection', features: fs };
@@ -258,9 +260,12 @@
       layers: [
         { id: 'bg', type: 'background', paint: { 'background-color': BG } },
         { id: 'woj-fill', type: 'fill', source: 'woj', paint: {
-          'fill-color': ['interpolate', ['linear'], ['zoom'], 7.6, BG, 9.5, ['match', ['get', 'stan'], 'puste', '#101618', '#131B1D']] } },
+          'fill-color': ['interpolate', ['linear'], ['zoom'],
+            7.6, ['case', ['boolean', ['feature-state', 'hover'], false], ['case', ['==', ['get', 'stan'], 'odkryte'], '#122219', '#231212'], BG],
+            9.5, ['case', ['boolean', ['feature-state', 'hover'], false], ['case', ['==', ['get', 'stan'], 'odkryte'], '#16241C', '#271616'],
+              ['match', ['get', 'stan'], 'puste', '#111113', '#141416']]] } },
         { id: 'water', type: 'fill', source: 'omt', 'source-layer': 'water', filter: ['!=', ['get', 'brunnel'], 'tunnel'],
-          paint: { 'fill-color': ['interpolate', ['linear'], ['zoom'], 6.8, BG, 9, '#0B2630'] } },
+          paint: { 'fill-color': ['interpolate', ['linear'], ['zoom'], 6, '#04080B', 8, '#081419', 9.5, '#0F2129'] } },
         { id: 'park', type: 'fill', source: 'omt', 'source-layer': 'park', minzoom: 6,
           filter: ['==', ['get', 'class'], 'national_park'],
           paint: { 'fill-color': '#2C5A3C', 'fill-opacity': 0 } },
@@ -272,52 +277,58 @@
           paint: { 'line-color': '#5F9572', 'line-width': 0.8, 'line-opacity': 0 } },
         { id: 'river', type: 'line', source: 'omt', 'source-layer': 'waterway', minzoom: 8,
           filter: ['==', ['get', 'class'], 'river'],
-          paint: { 'line-color': '#17485A', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.7, 12, 2.4], 'line-opacity': 0 } },
+          paint: { 'line-color': '#1B3F4F', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.7, 12, 2.4], 'line-opacity': 0 } },
         { id: 'roads', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 8.5,
           filter: ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary', 'secondary']]],
           layout: { 'line-cap': 'round', 'line-join': 'round' },
-          paint: { 'line-color': '#323E43', 'line-width': ['interpolate', ['linear'], ['zoom'], 8.5, 0.5, 12, 1.8, 15, 4],
+          paint: { 'line-color': '#38383C', 'line-width': ['interpolate', ['linear'], ['zoom'], 8.5, 0.5, 12, 1.8, 15, 4],
             'line-opacity': 0 } },
         { id: 'roads-minor', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 11,
           filter: ['in', ['get', 'class'], ['literal', ['tertiary', 'minor']]],
-          paint: { 'line-color': '#2A3438', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.4, 15, 2], 'line-opacity': 0 } },
+          paint: { 'line-color': '#2C2C30', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.4, 15, 2], 'line-opacity': 0 } },
+        { id: 'country-line', type: 'line', source: 'omt', 'source-layer': 'boundary',
+          filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]],
+          paint: { 'line-color': '#3A3A3F', 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.6, 10, 1.2], 'line-opacity': 0.8 } },
         { id: 'woj-line', type: 'line', source: 'woj', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: {
-          'line-color': ['case', ['==', ['get', 'stan'], 'odkryte'], '#6F8F36', '#46545A'],
+          'line-color': ['case', ['==', ['get', 'stan'], 'odkryte'], '#3F8A5A', '#4A4A4E'],
           'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.8, 9, 1.3] } },
         { id: 'park-label', type: 'symbol', source: 'omt', 'source-layer': 'park', minzoom: 8,
           filter: ['==', ['get', 'class'], 'national_park'],
           layout: { 'text-field': nameExpr(), 'text-font': ['Noto Sans Italic'], 'text-size': 12, 'text-max-width': 9 },
-          paint: { 'text-opacity': 0, 'text-color': '#86B596', 'text-halo-color': '#0E1517', 'text-halo-width': 1.2 } },
+          paint: { 'text-opacity': 0, 'text-color': '#86B596', 'text-halo-color': '#0B0B0C', 'text-halo-width': 1.2 } },
         { id: 'water-label', type: 'symbol', source: 'omt', 'source-layer': 'water_name', minzoom: 9,
           filter: ['==', ['get', 'class'], 'lake'],
           layout: { 'text-field': nameExpr(), 'text-font': ['Noto Sans Italic'], 'text-size': 12 },
-          paint: { 'text-opacity': 0, 'text-color': '#7FA9B8', 'text-halo-color': '#0E1517', 'text-halo-width': 1 } },
+          paint: { 'text-opacity': 0, 'text-color': '#8AA6B3', 'text-halo-color': '#0B0B0C', 'text-halo-width': 1 } },
         { id: 'village', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 11,
           filter: ['all', ['in', ['get', 'class'], ['literal', ['village', 'hamlet']]], inPoland()],
           layout: { 'text-field': nameExpr(), 'text-font': ['Noto Sans Regular'], 'text-size': 11 },
-          paint: { 'text-opacity': 0, 'text-color': '#86918F', 'text-halo-color': '#0E1517', 'text-halo-width': 1 } },
+          paint: { 'text-opacity': 0, 'text-color': '#88888A', 'text-halo-color': '#0B0B0C', 'text-halo-width': 1 } },
         { id: 'town', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 8.5,
           filter: ['all', ['==', ['get', 'class'], 'town'], inPoland()],
           layout: { 'text-field': nameExpr(), 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9, 11, 13, 14] },
-          paint: { 'text-opacity': 0, 'text-color': '#9AA5A3', 'text-halo-color': '#0E1517', 'text-halo-width': 1.2 } },
+          paint: { 'text-opacity': 0, 'text-color': '#9C9C99', 'text-halo-color': '#0B0B0C', 'text-halo-width': 1.2 } },
         { id: 'city', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 7.5,
           filter: ['all', ['all', ['==', ['get', 'class'], 'city'], ['>', ['to-number', ['get', 'capital'], 99], 4]], inPoland()],
           layout: { 'text-field': ['upcase', nameExpr()], 'text-font': ['Noto Sans Regular'], 'text-letter-spacing': 0.12,
             'text-size': ['interpolate', ['linear'], ['zoom'], 7.5, 10.5, 10, 13] },
-          paint: { 'text-opacity': 0, 'text-color': '#B2BBB9', 'text-halo-color': '#0E1517', 'text-halo-width': 1.4 } },
+          paint: { 'text-opacity': 0, 'text-color': '#B3B3B0', 'text-halo-color': '#0B0B0C', 'text-halo-width': 1.4 } },
         { id: 'city-major', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 5.5,
           filter: ['all', ['all', ['==', ['get', 'class'], 'city'], ['<=', ['to-number', ['get', 'capital'], 99], 4]], inPoland()],
           layout: { 'text-field': ['upcase', nameExpr()], 'text-font': ['Noto Sans Regular'], 'text-letter-spacing': 0.12,
             'text-size': ['interpolate', ['linear'], ['zoom'], 7, 11, 10, 13.5] },
-          paint: { 'text-opacity': 0, 'text-color': '#C3CBC9', 'text-halo-color': '#0E1517', 'text-halo-width': 1.4 } },
-        { id: 'mask', type: 'fill', source: 'mask', paint: { 'fill-color': '#081013', 'fill-opacity': 0.58 } },
+          paint: { 'text-opacity': 0, 'text-color': '#C4C4C1', 'text-halo-color': '#0B0B0C', 'text-halo-width': 1.4 } },
+        { id: 'mask', type: 'fill', source: 'mask', paint: { 'fill-color': '#0A0A0B', 'fill-opacity': 0.58 } },
         // hover: the border draws itself around the voivodeship (gradient along the line, animated in setHoverWoj)
         { id: 'kontur-hover', type: 'line', source: 'wojLines', filter: ['==', ['get', 'slug'], ''],
           layout: { 'line-join': 'round', 'line-cap': 'round' },
           paint: { 'line-gradient': drawn(0, LIME), 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1.4, 10, 2.2], 'line-opacity': 0.95 } },
         { id: 'kontur-hover-glow', type: 'line', source: 'wojLines', filter: ['==', ['get', 'slug'], ''],
           layout: { 'line-join': 'round', 'line-cap': 'round' },
-          paint: { 'line-gradient': drawn(0, LIME), 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 5, 10, 12], 'line-blur': ['interpolate', ['linear'], ['zoom'], 5, 4, 10, 9], 'line-opacity': 0.22 } },
+          paint: { 'line-gradient': drawn(0, LIME), 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 10, 10, 24],
+            'line-blur': ['interpolate', ['linear'], ['zoom'], 5, 10, 10, 24],
+            'line-offset': ['interpolate', ['linear'], ['zoom'], 5, ['*', ['get', 'dir'], GLOW_IN * 5], 10, ['*', ['get', 'dir'], GLOW_IN * 12]],
+            'line-opacity': 0.2 } },
         { id: 'kontur-glow', type: 'line', source: 'woj', filter: ['==', ['get', 'slug'], ''],
           layout: { 'line-join': 'round', 'line-cap': 'round' },
           paint: { 'line-color': STAN_COL, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 6, 10, 14], 'line-blur': ['interpolate', ['linear'], ['zoom'], 5, 5, 10, 10], 'line-opacity': 0.3 } },
@@ -327,23 +338,23 @@
         // selected: walking approach (dashed) or the whole route (bright), with the car start
         { id: 'walk-casing', type: 'line', source: 'walk', filter: ['==', ['geometry-type'], 'LineString'],
           layout: { 'line-join': 'round', 'line-cap': 'round' },
-          paint: { 'line-color': '#081013', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 5, 14, 8], 'line-opacity': 0.8 } },
+          paint: { 'line-color': '#0A0A0B', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 5, 14, 8], 'line-opacity': 0.8 } },
         { id: 'walk-route', type: 'line', source: 'walk', filter: ['==', ['get', 'kind'], 'route'],
           layout: { 'line-join': 'round', 'line-cap': 'round' },
-          paint: { 'line-color': LIME, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2.6, 14, 4.5] } },
+          paint: { 'line-color': ACC, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2.6, 14, 4.5] } },
         { id: 'walk-line', type: 'line', source: 'walk', filter: ['==', ['get', 'kind'], 'walk'],
           layout: { 'line-join': 'round', 'line-cap': 'round' },
-          paint: { 'line-color': LIME, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2.4, 14, 4], 'line-dasharray': [0.1, 1.9] } },
+          paint: { 'line-color': ACC, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2.4, 14, 4], 'line-dasharray': [0.1, 1.9] } },
         { id: 'walk-start', type: 'circle', source: 'walk', filter: ['==', ['get', 'kind'], 'start'],
-          paint: { 'circle-radius': 11, 'circle-color': '#0B1418', 'circle-stroke-color': LIME, 'circle-stroke-width': 2 } },
+          paint: { 'circle-radius': 11, 'circle-color': '#0B0B0C', 'circle-stroke-color': ACC, 'circle-stroke-width': 2 } },
         { id: 'walk-start-p', type: 'symbol', source: 'walk', filter: ['==', ['get', 'kind'], 'start'],
           layout: { 'text-field': 'P', 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-allow-overlap': true, 'text-ignore-placement': true },
-          paint: { 'text-color': LIME } },
+          paint: { 'text-color': ACC } },
         // far away: every place is a small dot
         { id: 'dots', type: 'circle', source: 'pts-dots', maxzoom: TIER_MID, paint: {
           'circle-radius': ['case', ODK, 5, 3.8],
-          'circle-color': ['case', ODK, LIME, '#10171A'],
-          'circle-stroke-color': ['case', ODK, '#0B1418', '#A9B2AF'],
+          'circle-color': ['case', ODK, LIME, '#141416'],
+          'circle-stroke-color': ['case', ODK, '#0B0B0C', '#A8A8A5'],
           'circle-stroke-width': 1.3 } },
         // names of single places: only where they fit, trying right, left, above, below; they also avoid icons and groups
         { id: 'pin-labels', type: 'symbol', source: 'pts', minzoom: TIER_MID, filter: pinFilter([]),
@@ -351,7 +362,7 @@
             'text-field': ['get', 'nazwa'], 'text-font': ['Noto Sans Regular'], 'text-size': 12.5, 'text-max-width': 10,
             'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 1.75, 'text-justify': 'auto',
             'text-padding': 3, 'symbol-sort-key': ['get', 'sort'] },
-          paint: { 'text-color': ['case', ODK, '#E9EEEC', '#B9C2BF'], 'text-halo-color': '#0B1418', 'text-halo-width': 1.6,
+          paint: { 'text-color': ['case', ODK, '#ECECEA', '#B8B8B5'], 'text-halo-color': '#0B0B0C', 'text-halo-width': 1.6,
             'text-opacity': ['interpolate', ['linear'], ['zoom'], TIER_MID, 0, 8.1, 1] } },
         // icons of single places: always shown, placed before the names
         { id: 'pins', type: 'symbol', source: 'pts', minzoom: TIER_MID, filter: pinFilter([]),
@@ -361,7 +372,7 @@
         { id: 'cluster', type: 'symbol', source: 'pts', minzoom: TIER_MID, filter: ['has', 'point_count'],
           layout: { 'icon-image': ['case', ['>', ['get', 'found'], 0], 'clu-on', 'clu-off'], 'icon-allow-overlap': true,
             'text-field': ['to-string', ['get', 'point_count']], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-allow-overlap': true },
-          paint: { 'text-color': '#F1F3F2' } },
+          paint: { 'text-color': '#F2F2EF' } },
         // hovered or selected place, always on top with its name
         { id: 'pin-hot', type: 'symbol', source: 'pts-dots', minzoom: TIER_MID, filter: ['in', ['get', 'id'], ['literal', []]],
           layout: { 'icon-image': ['get', 'icon'], 'icon-size': 1.22, 'icon-allow-overlap': true, 'icon-ignore-placement': true } }
@@ -382,17 +393,17 @@
     g.save();
     g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowBlur = 6; g.shadowOffsetY = 2;
     g.beginPath(); g.arc(cx, cx, r, 0, Math.PI * 2);
-    g.fillStyle = solid ? LIME : '#121A1D';
+    g.fillStyle = solid ? LIME : '#141416';
     g.fill();
     g.restore();
     if (!solid) {
       g.beginPath(); g.arc(cx, cx, r - 0.8, 0, Math.PI * 2);
-      g.lineWidth = c ? 1.8 : 1.3; g.strokeStyle = on ? LIME : '#A9B2AF'; g.stroke();
+      g.lineWidth = c ? 1.8 : 1.3; g.strokeStyle = on ? LIME : '#A8A8A5'; g.stroke();
     }
     if (m && S.types[m[1]] && window.Path2D) {
       g.save(); g.translate(cx - 8, cx - 8);
       g.lineWidth = 1.6; g.lineCap = 'round'; g.lineJoin = 'round';
-      g.strokeStyle = on ? INK : '#C2CAC8';
+      g.strokeStyle = on ? INK : '#C2C2BF';
       g.stroke(new Path2D(S.types[m[1]].d));
       g.restore();
     }
@@ -617,7 +628,7 @@
     map.setFilter('pin-hot', ['in', ['get', 'id'], ['literal', ids]]);
     map.setFilter('pins', pinFilter(ids));
     // the name stays exactly where it was; it only lights up (and the selected one wins any collision)
-    map.setPaintProperty('pin-labels', 'text-color', ['case', ['in', ['get', 'id'], ['literal', ids]], '#FFFFFF', ODK, '#E9EEEC', '#B9C2BF']);
+    map.setPaintProperty('pin-labels', 'text-color', ['case', ['in', ['get', 'id'], ['literal', ids]], '#FFFFFF', ODK, '#ECECEA', '#B8B8B5']);
     map.setPaintProperty('pin-labels', 'text-halo-width', ['case', ['in', ['get', 'id'], ['literal', ids]], 2.4, 1.6]);
     var sel = S.route.name === 'place' ? S.route.id : '';
     if (sel !== S.sortSel) {

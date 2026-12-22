@@ -35,7 +35,7 @@
     }
     var img = g.createImageData(size, size), d8 = img.data;
     for (var j = 0; j < acc.length; j++) {
-      d8[j * 4] = 190; d8[j * 4 + 1] = 205; d8[j * 4 + 2] = 200;
+      d8[j * 4] = 198; d8[j * 4 + 1] = 198; d8[j * 4 + 2] = 196;
       d8[j * 4 + 3] = Math.max(0, Math.min(255, Math.round(acc[j] * 255 + rnd() - rnd())));   // a whisper of random grain hides banding
     }
     g.putImageData(img, 0, 0);
@@ -145,9 +145,9 @@
       s.y += s.vy * dt;
       s.x += Math.sin(s.sway + s.life * 2.4) * 8 * dt;
       var k = s.life / s.max, al = Math.sin(Math.PI * k) * 0.85;
-      g.fillStyle = 'rgba(214,255,120,' + (al * 0.25).toFixed(3) + ')';
+      g.fillStyle = 'rgba(120,240,165,' + (al * 0.25).toFixed(3) + ')';
       g.beginPath(); g.arc(s.x, s.y, s.r * 3.2, 0, 6.283); g.fill();
-      g.fillStyle = 'rgba(236,255,190,' + al.toFixed(3) + ')';
+      g.fillStyle = 'rgba(205,255,222,' + al.toFixed(3) + ')';
       g.beginPath(); g.arc(s.x, s.y, s.r, 0, 6.283); g.fill();
     }
     g.globalCompositeOperation = 'source-over';
