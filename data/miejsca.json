@@ -783,23 +783,6 @@
    "mapy": "https://www.google.com/maps/search/?api=1&query=Kaplica+G%C3%B3ra+Witos%C5%82awska"
   },
   {
-   "id": "wawoz-w-skalach",
-   "nazwa": "Rezerwat Wąwóz w Skałach",
-   "miejscowosc": "Skały",
-   "wsp": [
-    50.892,
-    21.1647
-   ],
-   "typ": "skaly",
-   "dodatkowe": [],
-   "status": "do-odkrycia",
-   "odkryte": null,
-   "opis": "Kręty wąwóz ze strumieniem i skałkami, prawie jak mały kanion.",
-   "ocena": null,
-   "notatka": "",
-   "mapy": "https://www.google.com/maps/search/?api=1&query=Rezerwat+W%C4%85w%C3%B3z+w+Ska%C5%82ach"
-  },
-  {
    "id": "miedzygorz",
    "nazwa": "Ruiny zamku",
    "miejscowosc": "Międzygórz",
