@@ -74,12 +74,16 @@ Wszystko liczy skrypt `narzedzia/trasy.py` z danych OpenStreetMap (paczka wojew�
 python3 narzedzia/trasy.py swietokrzyskie-latest.osm.pbf
 ```
 
+## Klimat
+
+`assets/klimat.js`: mgła wojny (gęsta nad nieodkrytym, znika nad województwami z odkrytymi miejscami i przy przybliżeniu), mgiełka od dołu, winieta, iskry nad odkrytymi miejscami i dźwięki syntezowane w przeglądarce (Web Audio, bez plików): dzwon przy otwarciu karty, powiew przy przelocie i zoomie, gong przy oznaczeniu „odkryte”, cichy dron w tle. Dwa przyciski obok „Cała Polska” włączają i wyłączają efekty i dron; wybór zapamiętuje przeglądarka. Ruch wyłącza się przy ustawieniu „ogranicz animacje”.
+
 ## Z czego to jest zrobione
 
 - Strona statyczna na GitHub Pages, bez serwera i bez opłat.
 - Mapa: [MapLibre GL JS](https://maplibre.org) (licencja BSD) z kafelkami [OpenFreeMap](https://openfreemap.org) i danymi © [OpenStreetMap](https://www.openstreetmap.org/copyright).
 - Granice województw: Państwowy Rejestr Granic (GUGiK), w wersji uproszczonej z [polska-geojson](https://github.com/ppatrzyk/polska-geojson) (MIT).
 - Szlaki i ścieżki: © współtwórcy [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL); wysokości: EU-DEM (Copernicus).
-- Kroje: Space Grotesk i IBM Plex Mono (Google Fonts).
+- Kroje: Cinzel (nagłówki), Space Grotesk i IBM Plex Mono (Google Fonts).
 
 Strona jest publiczna: każdy, kto ma link, może ją zobaczyć.

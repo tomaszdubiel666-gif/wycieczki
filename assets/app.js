@@ -29,6 +29,8 @@
     routes: [], trasy: { dojscia: {}, trasy: [] }
   };
 
+  function snd(name) { document.dispatchEvent(new CustomEvent('wk:sound', { detail: name })); }
+  window.__wk = S;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   function esc(s) {
@@ -86,6 +88,7 @@
     });
     return out;
   }
+  S.filterVisible = function (p) { return visible(p); };
   function visible(p) {
     if (S.filter.status !== 'all' && p.status !== S.filter.status) return false;
     if (!S.filter.groups.length && !S.filter.types.length) return true;
@@ -170,6 +173,7 @@
       map.getSource('woj').setData(S.woj);
       map.getSource('wojLabels').setData(S.labels);
     }
+    document.dispatchEvent(new CustomEvent('wk:regions'));
   }
 
   function placesFC() {
@@ -216,15 +220,15 @@
         walk: { type: 'geojson', data: EMPTY, tolerance: 0, buffer: 64 }
       },
       layers: [
-        { id: 'bg', type: 'background', paint: { 'background-color': '#111A1D' } },
+        { id: 'bg', type: 'background', paint: { 'background-color': '#080D0E' } },
         { id: 'woj-fill', type: 'fill', source: 'woj', paint: {
           'fill-color': ['interpolate', ['linear'], ['zoom'],
             7, ['case',
-              ['boolean', ['feature-state', 'hover'], false], ['match', ['get', 'stan'], 'odkryte', '#3A4B26', 'miejsca', '#34434A', '#2A3438'],
-              ['match', ['get', 'stan'], 'odkryte', '#2F3E22', 'miejsca', '#28343A', '#1D2629']],
-            9.5, ['match', ['get', 'stan'], 'puste', '#192124', '#1B2427']] } },
+              ['boolean', ['feature-state', 'hover'], false], ['match', ['get', 'stan'], 'odkryte', '#2E3D1E', 'miejsca', '#25333A', '#1C2629'],
+              ['match', ['get', 'stan'], 'odkryte', '#253219', 'miejsca', '#1A2428', '#121A1C']],
+            9.5, ['match', ['get', 'stan'], 'puste', '#101618', '#131B1D']] } },
         { id: 'water', type: 'fill', source: 'omt', 'source-layer': 'water', filter: ['!=', ['get', 'brunnel'], 'tunnel'],
-          paint: { 'fill-color': ['interpolate', ['linear'], ['zoom'], 5, '#0B1A20', 9, '#103440'] } },
+          paint: { 'fill-color': ['interpolate', ['linear'], ['zoom'], 5, '#071216', 9, '#0B2630'] } },
         { id: 'park', type: 'fill', source: 'omt', 'source-layer': 'park', minzoom: 6,
           filter: ['==', ['get', 'class'], 'national_park'],
           paint: { 'fill-color': '#2C5A3C', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.35, 9, 0.5, 13, 0.25] } },
@@ -280,7 +284,7 @@
         { id: 'country', type: 'symbol', source: 'omt', 'source-layer': 'place', maxzoom: 8,
           filter: ['all', ['==', ['get', 'class'], 'country'], ['!=', ['get', 'iso_a2'], 'PL']],
           layout: { 'text-field': ['upcase', nameExpr()], 'text-font': ['Noto Sans Regular'], 'text-size': 13, 'text-letter-spacing': 0.35 },
-          paint: { 'text-color': '#66737A', 'text-halo-color': '#111A1D', 'text-halo-width': 1 } },
+          paint: { 'text-color': '#66737A', 'text-halo-color': '#080D0E', 'text-halo-width': 1 } },
         { id: 'mask', type: 'fill', source: 'mask', paint: { 'fill-color': '#081013', 'fill-opacity': 0.58 } },
         { id: 'kontur-hover', type: 'line', source: 'woj', filter: ['==', ['get', 'slug'], ''],
           layout: { 'line-join': 'round', 'line-cap': 'round' },
@@ -297,7 +301,7 @@
             'text-font': ['Noto Sans Regular'], 'text-size': 10.5, 'text-letter-spacing': 0.16, 'text-max-width': 30,
             'symbol-sort-key': ['match', ['get', 'stan'], 'odkryte', 0, 'miejsca', 1, 2],
             'text-anchor': ['match', ['get', 'stan'], 'puste', 'center', 'top'] },
-          paint: { 'text-color': ['match', ['get', 'stan'], 'puste', '#6E7B80', '#DCE2E0'], 'text-halo-color': '#111A1D', 'text-halo-width': 1.2,
+          paint: { 'text-color': ['match', ['get', 'stan'], 'puste', '#6E7B80', '#DCE2E0'], 'text-halo-color': '#080D0E', 'text-halo-width': 1.2,
             'text-opacity': ['interpolate', ['linear'], ['zoom'], 7, 1, 7.6, 0] } },
         // selected: walking approach (dashed) or the whole route (bright), with the car start
         { id: 'walk-casing', type: 'line', source: 'walk', filter: ['==', ['geometry-type'], 'LineString'],
@@ -591,8 +595,15 @@
   }
 
   function applyRoute(first) {
+    var prev = S.route;
     S.route = parse();
     var r = S.route;
+    if (!first) {
+      var pp = prev && prev.name === 'place' && S.byId[prev.id];
+      if (r.name === 'place') snd('open');
+      else if (r.name === 'woj' && pp && pp._woj === r.slug) snd('close');
+      else if (!(prev && prev.name === r.name && prev.slug === r.slug)) snd('region');
+    }
     if (r.name !== 'home') S.tab = 'woj';
     if (r.name === 'place' && PHONE.matches && S.sheet === 0) setSheet(1);
     renderPanel();
@@ -1519,6 +1530,7 @@
         editPlace(id, function (q) { q.dodatkowe = (q.dodatkowe || []).filter(function (x) { return x !== t; }); }, 'Kategoria usunięta: ' + p.nazwa + ' − ' + S.types[t].nazwa);
       } else if (act === 'status') {
         var toOn = p.status !== 'odkryte', when = monthNow();
+        snd(toOn ? 'discover' : 'close');
         editPlace(id, function (q) { q.status = toOn ? 'odkryte' : 'do-odkrycia'; q.odkryte = toOn ? when : null; },
           (toOn ? 'Odkryte: ' : 'Do odkrycia: ') + p.nazwa);
       } else if (act === 'del-place') {
@@ -1661,6 +1673,7 @@
     $$('.tab').forEach(function (t) {
       t.addEventListener('click', function () {
         S.tab = t.getAttribute('data-tab');
+        snd('tick');
         if (PHONE.matches && S.sheet === 0) setSheet(1);
         renderPanel();
       });
@@ -1668,12 +1681,14 @@
     $$('.seg button').forEach(function (b) {
       b.addEventListener('click', function () {
         S.filter.status = b.getAttribute('data-status');
+        snd('tick');
         refreshPlaces(); renderPanel(); if (S.route.name === 'place') renderCard(false);
       });
     });
     body.addEventListener('change', function (e) {
       var g = e.target.getAttribute && e.target.getAttribute('data-group'), t = e.target.getAttribute && e.target.getAttribute('data-type');
       if (!g && !t) return;
+      snd('tick');
       if (g) toggleGroup(g, e.target.checked);
       else toggleType(t, e.target.checked);
       refreshPlaces(); renderPanel();

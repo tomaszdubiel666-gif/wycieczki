@@ -9,13 +9,14 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 <div id="map" aria-label="Mapa Polski z miejscami" role="region"></div>
+<div class="vignette" aria-hidden="true"></div>
 
 <a class="brand-chip glass" href="#/" aria-label="Wycieczki Krajoznawcze, cała Polska">WYCIECZKI<br>KRAJOZNAWCZE</a>
 
@@ -47,6 +48,8 @@
 <article id="card" class="card glass" hidden></article>
 
 <div class="controls glass" role="group" aria-label="Sterowanie mapą">
+  <button id="snd" class="snd" aria-label="Dźwięki"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5Z"/><path class="on" d="M11 5.5c1 .7 1.5 1.5 1.5 2.5s-.5 1.8-1.5 2.5"/><path class="off" d="M11 6l3 4M14 6l-3 4"/></svg></button>
+  <button id="dron" class="snd" aria-label="Tło dźwiękowe"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h2l1.5-3 2 6 2-8 2 7 1.5-2h2"/></svg></button>
   <button data-ctl="home">Cała Polska</button>
   <button data-ctl="out" aria-label="Oddal mapę">−</button>
   <button data-ctl="in" aria-label="Przybliż mapę">+</button>
@@ -77,5 +80,6 @@
 
 <script src="vendor/maplibre-gl.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/klimat.js"></script>
 </body>
 </html>
