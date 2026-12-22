@@ -22,7 +22,7 @@
   var S = {
     places: [], byId: {}, types: {}, groups: [], groupById: {}, kat: null,
     woj: null, labels: null, wojList: [], wojBySlug: {},
-    filter: { groups: [], status: 'all' },
+    filter: { groups: [], types: [], status: 'all' }, expanded: {},
     tab: 'woj', route: { name: 'home' },
     sheet: 1, hoverWoj: null, selWoj: null, hotId: null, ready: false, moveToken: 0,
     edit: false, saveQ: Promise.resolve(),
@@ -88,8 +88,9 @@
   }
   function visible(p) {
     if (S.filter.status !== 'all' && p.status !== S.filter.status) return false;
-    if (!S.filter.groups.length) return true;
-    return p._groups.some(function (g) { return S.filter.groups.indexOf(g) >= 0; });
+    if (!S.filter.groups.length && !S.filter.types.length) return true;
+    if (p._groups.some(function (g) { return S.filter.groups.indexOf(g) >= 0; })) return true;
+    return [p.typ].concat(p.dodatkowe || []).some(function (t) { return S.filter.types.indexOf(t) >= 0; });
   }
   function allItems() { return S.places.concat(S.routes); }
   function hrefOf(id) { var p = S.byId[id]; return (p && p._route ? '#/trasa/' : '#/miejsce/') + id; }
@@ -713,23 +714,52 @@
     return h;
   }
 
+  function typesOf(gid) { return Object.keys(S.types).filter(function (t) { return S.types[t].grupa === gid; }); }
+  function toggleGroup(g, on) {
+    S.filter.types = S.filter.types.filter(function (t) { return S.types[t] && S.types[t].grupa !== g; });
+    S.filter.groups = S.filter.groups.filter(function (x) { return x !== g; });
+    if (on) { S.filter.groups.push(g); S.expanded[g] = true; }
+  }
+  function toggleType(t, on) {
+    var g = S.types[t].grupa, all = typesOf(g);
+    if (S.filter.groups.indexOf(g) >= 0) {          // whole group was on: keep all but this one
+      S.filter.groups = S.filter.groups.filter(function (x) { return x !== g; });
+      S.filter.types = S.filter.types.concat(all.filter(function (x) { return x !== t; }));
+    } else if (on) S.filter.types.push(t);
+    else S.filter.types = S.filter.types.filter(function (x) { return x !== t; });
+    var picked = all.filter(function (x) { return S.filter.types.indexOf(x) >= 0; });
+    if (picked.length === all.length) toggleGroup(g, true);   // every subcategory picked = the whole group
+  }
+
   function categoriesView() {
     if (S.edit && S.katMode === 'edit') return managerView();
-    var counts = {};
+    var counts = {}, tcounts = {};
     allItems().forEach(function (p) {
       if (S.filter.status !== 'all' && p.status !== S.filter.status) return;
       p._groups.forEach(function (g) { counts[g] = (counts[g] || 0) + 1; });
+      uniq([p.typ].concat(p.dodatkowe || [])).forEach(function (t) { tcounts[t] = (tcounts[t] || 0) + 1; });
     });
     var h = S.groups.map(function (g) {
-      var n = counts[g.id] || 0, on = S.filter.groups.indexOf(g.id) >= 0;
-      return '<label class="cat' + (on ? ' is-on' : '') + (n ? '' : ' is-zero') + '">' +
-        '<input type="checkbox" data-group="' + g.id + '"' + (on ? ' checked' : '') + (n || on ? '' : ' disabled') + '>' +
-        icon(g.ikona) + '<span class="name" data-gid="' + g.id + '">' + esc(g.nazwa) + '</span><span class="count">' + n + '</span></label>';
+      var n = counts[g.id] || 0, on = S.filter.groups.indexOf(g.id) >= 0, types = typesOf(g.id);
+      var part = !on && types.some(function (t) { return S.filter.types.indexOf(t) >= 0; });
+      var open = types.length > 1 && (S.expanded[g.id] || part);
+      var row = '<label class="cat' + (on ? ' is-on' : '') + (part ? ' is-part' : '') + (n ? '' : ' is-zero') + '">' +
+        '<input type="checkbox" data-group="' + g.id + '"' + (on ? ' checked' : '') + (n || on || part ? '' : ' disabled') + '>' +
+        icon(g.ikona) + '<span class="name" data-gid="' + g.id + '">' + esc(g.nazwa) + '</span><span class="count">' + n + '</span>' +
+        (types.length > 1 ? '<button class="cat-exp' + (open ? ' open' : '') + '" data-exp="' + g.id + '" aria-label="' + (open ? 'Zwiń' : 'Rozwiń') + ' podkategorie" aria-expanded="' + open + '"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button>' : '') +
+        '</label>';
+      if (open) row += '<div class="cat-subs">' + types.map(function (t) {
+        var tn = tcounts[t] || 0, ton = on || S.filter.types.indexOf(t) >= 0;
+        return '<label class="cat sub' + (ton ? ' is-on' : '') + (tn ? '' : ' is-zero') + '">' +
+          '<input type="checkbox" data-type="' + t + '"' + (ton ? ' checked' : '') + (tn || ton ? '' : ' disabled') + '>' +
+          icon(t) + '<span class="name" data-tid="' + t + '">' + esc(S.types[t].nazwa) + '</span><span class="count">' + tn + '</span></label>';
+      }).join('') + '</div>';
+      return row;
     }).join('');
     var shown = allItems().filter(visible).length;
     h += '<div class="cat-foot"><span>Na mapie ' + shown + ' z ' + allItems().length + ' miejsc</span>' +
-      '<button class="btn-ghost" data-clear' + (S.filter.groups.length ? '' : ' disabled') + '>Wyczyść</button></div>';
-    if (S.edit) h = katToggle() + h + '<p class="edit-hint">Dwuklik na nazwie kategorii zmienia nazwę.</p>';
+      '<button class="btn-ghost" data-clear' + (S.filter.groups.length || S.filter.types.length ? '' : ' disabled') + '>Wyczyść</button></div>';
+    if (S.edit) h = katToggle() + h + '<p class="edit-hint">Dwuklik na nazwie zmienia ją.</p>';
     return h;
   }
 
@@ -824,7 +854,7 @@
         (more ? '<span class="more">+' + more + '</span>' : '') + '</button>' +
         (S.edit ? '<button class="thumb-x" data-act="rm-photo" data-i="' + i + '" aria-label="Usuń zdjęcie ' + (i + 1) + '">×</button>' : '') + '</div>';
     });
-    if (S.edit) h += '<label class="thumb-wrap add"><input type="file" accept="image/*" multiple data-act="upload"><span>+<br>Dodaj zdjęcia</span></label>';
+    if (S.edit) h += '<label class="thumb-wrap add"><input type="file" accept="image/*" multiple data-act="upload"><span>+<br>Dodaj albo<br>upuść zdjęcia</span></label>';
     return h + '</div>';
   }
 
@@ -899,6 +929,7 @@
       '<a class="btn outline" href="' + esc(photosURL(p)) + '" target="_blank" rel="noopener"><span>Zdjęcia</span><span aria-hidden="true">↗</span></a></div>' +
       '<div class="pager"><a href="' + (sib.prev ? hrefOf(sib.prev.id) : '#') + '"' + (sib.prev ? '' : ' aria-disabled="true" tabindex="-1"') + '>← Poprzednie</a>' +
       '<a href="' + (sib.next ? hrefOf(sib.next.id) : '#') + '"' + (sib.next ? '' : ' aria-disabled="true" tabindex="-1"') + '>Następne →</a></div>' +
+      (S.edit && !p._route ? '<button class="del-place" data-act="del-place">Usuń miejsce z mapy</button>' : '') +
       '</div>';
   }
 
@@ -1217,6 +1248,7 @@
       : '<p>Nie ma jej żadne miejsce.</p>';
     askDialog('Usunąć podkategorię „' + name + '”?', body, 'Usuń', function (v) {
       var rep = v.sel;
+      S.filter.types = S.filter.types.filter(function (x) { return x !== t; });
       editKatPlaces(function (k) {
         delete k.typy[t];
         k.grupy.forEach(function (g) {
@@ -1405,6 +1437,56 @@
     }, 'Zdjęcie usunięte: ' + p.nazwa);
   }
 
+  function deletePlace(id) {
+    var p = S.byId[id], n = (p.zdjecia || []).length;
+    askDialog('Usunąć „' + p.nazwa + '”?', '<p>Miejsce zniknie z mapy' + (n ? ' razem z ' + n + ' ' + (n === 1 ? 'zdjęciem' : 'zdjęciami') : '') +
+      '. Gdybyś zmienił zdanie, poproś Claude: wszystko zostaje w historii repozytorium i da się przywrócić.</p>', 'Usuń', function () {
+      var woj = p._woj, name = p.nazwa;
+      S.places = S.places.filter(function (x) { return x.id !== id; });
+      delete S.byId[id];
+      recount(); refreshPlaces();
+      go(woj ? '#/woj/' + woj : '#/');
+      save('Usunięte miejsce: ' + name, function (read) {
+        return read('data/miejsca.json').then(function (txt) {
+          var d = JSON.parse(txt), gone = [];
+          d.miejsca = d.miejsca.filter(function (x) {
+            if (x.id !== id) return true;
+            (x.zdjecia || []).forEach(function (f) { gone.push({ path: f.plik, remove: true }); if (f.mini) gone.push({ path: f.mini, remove: true }); });
+            return false;
+          });
+          return gone.concat([{ path: 'data/miejsca.json', text: jsonText(d) }]);
+        });
+      });
+    });
+  }
+
+  /* drop photos straight onto a place card */
+  function bindDrop() {
+    function isFiles(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0; }
+    function zone(e) { var c = e.target.closest && e.target.closest('[data-pid]'); return c && !S.byId[c.getAttribute('data-pid')]._route ? c : null; }
+    document.addEventListener('dragover', function (e) {
+      if (!S.edit || !isFiles(e)) return;
+      e.preventDefault();                       // never let the browser open the dropped file
+      var z = zone(e);
+      e.dataTransfer.dropEffect = z ? 'copy' : 'none';
+      $$('.drop-on').forEach(function (x) { if (x !== z) x.classList.remove('drop-on'); });
+      if (z) z.classList.add('drop-on');
+    });
+    document.addEventListener('dragleave', function (e) {
+      if (!e.relatedTarget) $$('.drop-on').forEach(function (x) { x.classList.remove('drop-on'); });
+    });
+    document.addEventListener('drop', function (e) {
+      if (!S.edit || !isFiles(e)) return;
+      e.preventDefault();
+      $$('.drop-on').forEach(function (x) { x.classList.remove('drop-on'); });
+      var z = zone(e);
+      if (!z) return;
+      var files = Array.prototype.filter.call(e.dataTransfer.files, function (f) { return /^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name); });
+      if (files.length) uploadPhotos(z.getAttribute('data-pid'), files);
+      else toast('To nie wygląda na zdjęcie.', 'err');
+    });
+  }
+
   function bindEditing() {
     // card and phone panel: category selects, status, photos
     document.addEventListener('change', function (e) {
@@ -1439,6 +1521,8 @@
         var toOn = p.status !== 'odkryte', when = monthNow();
         editPlace(id, function (q) { q.status = toOn ? 'odkryte' : 'do-odkrycia'; q.odkryte = toOn ? when : null; },
           (toOn ? 'Odkryte: ' : 'Do odkrycia: ') + p.nazwa);
+      } else if (act === 'del-place') {
+        deletePlace(id);
       } else if (act === 'rename') {
         startRename('p', id, $('[data-rename]', host));
       } else if (act === 'rm-photo') {
@@ -1460,14 +1544,16 @@
     // left panel: one click opens, a double click renames (rows re-render on navigation, so we wait a moment)
     var clickT = null, clickKey = null;
     body.addEventListener('click', function (e) {
-      if (!S.edit || (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox')) return;
+      if (!S.edit || (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') || e.target.closest('[data-exp]')) return;
       var row = e.target.closest('a[data-place]'), catEl = e.target.closest('.cat'), gname = catEl && catEl.querySelector('.name');
       if (!row && !gname) return;
-      var key = row ? 'p:' + row.getAttribute('data-place') : 'g:' + gname.getAttribute('data-gid');
+      var tid = gname && gname.getAttribute('data-tid');
+      var key = row ? 'p:' + row.getAttribute('data-place') : tid ? 't:' + tid : 'g:' + gname.getAttribute('data-gid');
       e.preventDefault();
       if (clickT && clickKey === key) {
         clearTimeout(clickT); clickT = null;
         if (row) startRename('p', row.getAttribute('data-place'), $('.nm', row));
+        else if (tid) renameType(tid, gname);
         else startRename('g', gname.getAttribute('data-gid'), gname);
         return;
       }
@@ -1586,15 +1672,16 @@
       });
     });
     body.addEventListener('change', function (e) {
-      var g = e.target.getAttribute && e.target.getAttribute('data-group');
-      if (!g) return;
-      var i = S.filter.groups.indexOf(g);
-      if (e.target.checked && i < 0) S.filter.groups.push(g);
-      if (!e.target.checked && i >= 0) S.filter.groups.splice(i, 1);
+      var g = e.target.getAttribute && e.target.getAttribute('data-group'), t = e.target.getAttribute && e.target.getAttribute('data-type');
+      if (!g && !t) return;
+      if (g) toggleGroup(g, e.target.checked);
+      else toggleType(t, e.target.checked);
       refreshPlaces(); renderPanel();
     });
     body.addEventListener('click', function (e) {
-      if (e.target.closest('[data-clear]')) { S.filter.groups = []; refreshPlaces(); renderPanel(); }
+      var ex = e.target.closest('[data-exp]');
+      if (ex) { e.preventDefault(); e.stopPropagation(); var gx = ex.getAttribute('data-exp'); S.expanded[gx] = !ex.classList.contains('open'); renderPanel(true); return; }
+      if (e.target.closest('[data-clear]')) { S.filter.groups = []; S.filter.types = []; refreshPlaces(); renderPanel(); }
     });
     body.addEventListener('mouseover', function (e) {
       var row = e.target.closest('[data-place]');
@@ -1649,6 +1736,7 @@
   bindGallery();
   bindEditing();
   bindManager();
+  bindDrop();
   Promise.all([loadContent(), getJSON('data/wojewodztwa-kontur.geojson'), getJSON('data/wojewodztwa-etykiety.geojson'),
     getJSON('data/trasy.json').catch(function () { return { dojscia: {}, trasy: [] }; })])
     .then(function (d) {

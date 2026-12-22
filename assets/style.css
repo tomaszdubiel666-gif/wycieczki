@@ -384,3 +384,20 @@ button.status:hover .status-alt { opacity: .7; max-width: 140px; }
 .ico-pick.on { border-color: var(--lime); background: var(--lime-soft); color: var(--lime); }
 .fld select { height: 46px; padding: 0 10px; border-radius: 11px; border: 1px solid var(--line-strong); background: rgba(0, 0, 0, 0.3); color: var(--txt); font-size: 14px; }
 .fld input[type="text"] { font-family: inherit; }
+
+/* ---------- subcategories in the filter ---------- */
+.cat-exp { position: relative; z-index: 2; width: 28px; height: 28px; margin-right: -6px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: none; color: var(--mute); }
+.cat-exp:hover { background: rgba(255, 255, 255, 0.1); color: var(--txt); }
+.cat-exp svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--ease); }
+.cat-exp.open svg { transform: rotate(180deg); }
+.cat.is-part { border-color: var(--lime); border-style: dashed; }
+.cat-subs { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px 22px; padding-left: 8px; border-left: 1px solid var(--line); }
+.cat.sub { min-height: 38px; font-size: 14px; color: var(--sub); }
+.cat.sub .ico { width: 15px; height: 15px; }
+.cat.sub.is-on { color: var(--txt); }
+
+/* ---------- drop photos, delete place ---------- */
+.drop-on { outline: 2px dashed var(--lime); outline-offset: -6px; }
+.drop-on .thumb-wrap.add { border-color: var(--lime); background: var(--lime-soft); color: var(--txt); }
+.del-place { align-self: flex-start; margin-top: 4px; height: 34px; padding: 0 12px; border: 1px solid rgba(227, 93, 79, 0.5); border-radius: 10px; background: none; color: #F08A7E; font-size: 13px; }
+.del-place:hover { background: #E35D4F; border-color: #E35D4F; color: #fff; }
